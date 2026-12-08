@@ -13,6 +13,7 @@ enum MonitorStartResult: Equatable {
 final class EventMonitor {
     private var globalFlagsMonitor: Any?
     private var globalKeyMonitor: Any?
+    private var escapeMonitor: Any?
     private var isTriggerHeld = false
     private var selectedSlot: Int?
 
@@ -72,6 +73,7 @@ final class EventMonitor {
             NSEvent.removeMonitor(globalKeyMonitor)
             self.globalKeyMonitor = nil
         }
+        removeEscapeMonitor()
         isTriggerHeld = false
         selectedSlot = nil
         overlayController.dismiss()
@@ -82,17 +84,40 @@ final class EventMonitor {
         isTriggerHeld = true
         selectedSlot = nil
         overlayController.show(atScreenPoint: NSEvent.mouseLocation)
+        installEscapeMonitor()
     }
 
-    private func disarm() {
+    private func disarm(paste: Bool = true) {
         guard isTriggerHeld else { return }
         isTriggerHeld = false
+        removeEscapeMonitor()
         let slot = selectedSlot
         overlayController.dismiss()
-        if let slot, let text = SlotConfigurationStore.shared.pasteValue(forSlot: slot) {
+        if paste, let slot, let text = SlotConfigurationStore.shared.pasteValue(forSlot: slot) {
             pasteService.paste(text: text)
         }
         selectedSlot = nil
+    }
+
+    private func cancelWithEscape() {
+        disarm(paste: false)
+    }
+
+    private func installEscapeMonitor() {
+        removeEscapeMonitor()
+        escapeMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.keyDown]) { [weak self] event in
+            guard event.keyCode == UInt16(kVK_Escape) else { return }
+            Task { @MainActor in
+                self?.cancelWithEscape()
+            }
+        }
+    }
+
+    private func removeEscapeMonitor() {
+        if let escapeMonitor {
+            NSEvent.removeMonitor(escapeMonitor)
+            self.escapeMonitor = nil
+        }
     }
 
     private func handleModifierFlagsChanged(_ event: NSEvent) {
@@ -114,6 +139,10 @@ final class EventMonitor {
 
         switch event.type {
         case .keyDown:
+            if event.keyCode == UInt16(kVK_Escape), isTriggerHeld {
+                cancelWithEscape()
+                return
+            }
             guard event.keyCode == binding.keyCode, store.matchesModifiers(of: event) else { return }
             arm()
         case .keyUp:
