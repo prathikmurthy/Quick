@@ -7,7 +7,8 @@ struct SlotRecord: Codable, Identifiable, Equatable {
     var urlString: String
     var iconURLString: String
 
-    var trimmedURL: String {
+    /// Stored as `urlString` on disk for compatibility; holds URL or plain text.
+    var pasteValue: String {
         urlString.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
@@ -19,7 +20,7 @@ struct SlotRecord: Codable, Identifiable, Equatable {
         iconURLString.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    var isEmpty: Bool { trimmedURL.isEmpty }
+    var isEmpty: Bool { pasteValue.isEmpty }
 
     enum CodingKeys: String, CodingKey {
         case id, label, urlString, iconURLString
@@ -73,11 +74,11 @@ final class SlotConfigurationStore: ObservableObject {
         }
     }
 
-    func url(forSlot index: Int) -> String? {
+    func pasteValue(forSlot index: Int) -> String? {
         guard slots.indices.contains(index) else { return nil }
         let record = slots[index]
         guard !record.isEmpty else { return nil }
-        return record.trimmedURL
+        return record.pasteValue
     }
 
     var iconURLs: [URL] {
@@ -91,7 +92,7 @@ final class SlotConfigurationStore: ObservableObject {
         )
     }
 
-    func bindingURL(for index: Int) -> Binding<String> {
+    func bindingPasteValue(for index: Int) -> Binding<String> {
         Binding(
             get: { self.slots[index].urlString },
             set: { newValue in self.updateSlot(index) { $0.urlString = newValue } }
@@ -154,25 +155,65 @@ final class SlotConfigurationStore: ObservableObject {
     ]
 
     static func snippet(from record: SlotRecord) -> Snippet? {
-        guard !record.isEmpty, let url = URL(string: record.trimmedURL), let host = url.host else {
-            return nil
+        guard !record.isEmpty else { return nil }
+
+        let value = record.pasteValue
+        let displayLabel: String
+        if !record.trimmedLabel.isEmpty {
+            displayLabel = record.trimmedLabel
+        } else if let host = httpHost(in: value) {
+            displayLabel = host
+        } else {
+            displayLabel = value
         }
-        let displayLabel = record.trimmedLabel.isEmpty ? host : record.trimmedLabel
-        let iconURL = resolveIconURL(record: record, pageHost: host)
+
+        if let host = httpHost(in: value) {
+            return Snippet(
+                label: displayLabel,
+                fallbackSymbolName: "link",
+                pasteValue: value,
+                iconColor: iconColor(for: host),
+                iconURL: resolveIconURL(record: record, pageHost: host)
+            )
+        }
+
         return Snippet(
             label: displayLabel,
-            fallbackSymbolName: "link",
-            url: record.trimmedURL,
-            iconColor: iconColor(for: host),
-            iconURL: iconURL
+            fallbackSymbolName: fallbackSymbol(forPlainText: value),
+            pasteValue: value,
+            iconColor: Color(red: 0.45, green: 0.5, blue: 0.58),
+            iconURL: customIconURL(record: record)
         )
     }
 
-    private static func resolveIconURL(record: SlotRecord, pageHost: String) -> URL {
-        if !record.trimmedIconURL.isEmpty, let custom = URL(string: record.trimmedIconURL) {
+    private static func httpHost(in value: String) -> String? {
+        guard let url = URL(string: value), let scheme = url.scheme?.lowercased(),
+              scheme == "http" || scheme == "https", let host = url.host, !host.isEmpty else {
+            return nil
+        }
+        return host
+    }
+
+    private static func customIconURL(record: SlotRecord) -> URL? {
+        guard !record.trimmedIconURL.isEmpty else { return nil }
+        return URL(string: record.trimmedIconURL)
+    }
+
+    private static func resolveIconURL(record: SlotRecord, pageHost: String) -> URL? {
+        if let custom = customIconURL(record: record) {
             return custom
         }
-        return URL(string: "https://www.google.com/s2/favicons?domain=\(pageHost)&sz=128")!
+        return URL(string: "https://www.google.com/s2/favicons?domain=\(pageHost)&sz=128")
+    }
+
+    private static func fallbackSymbol(forPlainText value: String) -> String {
+        if value.contains("@"), value.contains(".") {
+            return "envelope.fill"
+        }
+        if value.allSatisfy({ $0.isNumber || $0 == "+" || $0 == "-" || $0 == " " || $0 == "(" || $0 == ")" }) {
+            return "phone.fill"
+        }
+        return "text.quote"
     }
 
     private static func iconColor(for host: String) -> Color {

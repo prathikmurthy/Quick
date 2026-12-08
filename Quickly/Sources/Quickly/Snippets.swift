@@ -3,9 +3,9 @@ import SwiftUI
 struct Snippet: Equatable {
     let label: String
     let fallbackSymbolName: String
-    let url: String
+    let pasteValue: String
     let iconColor: Color
-    let iconURL: URL
+    let iconURL: URL?
 }
 
 struct RadialSlot: Identifiable {

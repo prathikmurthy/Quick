@@ -71,8 +71,8 @@ final class EventMonitor {
             isLeftOptionHeld = false
             let slot = selectedSlot
             overlayController.dismiss()
-            if let slot, let url = SlotConfigurationStore.shared.url(forSlot: slot) {
-                pasteService.paste(url: url)
+            if let slot, let text = SlotConfigurationStore.shared.pasteValue(forSlot: slot) {
+                pasteService.paste(text: text)
             }
             selectedSlot = nil
         }

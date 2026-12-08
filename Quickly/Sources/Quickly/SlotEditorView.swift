@@ -63,12 +63,11 @@ struct SlotEditorView: View {
             }
 
             VStack(alignment: .leading, spacing: 8) {
-                Text("URL to paste")
+                Text("Text to paste")
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                TextField("https://…", text: store.bindingURL(for: selectedSlot))
+                TextField("https://… or plain text", text: store.bindingPasteValue(for: selectedSlot))
                     .textFieldStyle(.roundedBorder)
-                    .textContentType(.URL)
                     .font(.system(.body, design: .monospaced))
             }
 
@@ -86,25 +85,27 @@ struct SlotEditorView: View {
                     }
                     .disabled(record.trimmedIconURL.isEmpty)
                 }
-                Text("Leave empty to use the favicon from the paste URL’s domain.")
+                Text("For links, leave empty to use the site favicon. Plain text uses a built-in icon unless you set one.")
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
             }
 
-            if record.isEmpty && record.trimmedLabel.isEmpty {
+            if record.isEmpty {
                 Label("Empty slot — nothing to paste here", systemImage: "circle.dashed")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else if let snippet = SlotConfigurationStore.snippet(from: record) {
                 HStack(spacing: 10) {
                     SiteIconView(snippet: snippet, diameter: 36, iconPadding: 5)
-                    Text(snippet.label)
-                        .font(.subheadline)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(snippet.label)
+                            .font(.subheadline)
+                        Text(snippet.pasteValue)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
                 }
-            } else if !record.trimmedLabel.isEmpty {
-                Label("Add a URL to enable paste for “\(record.trimmedLabel)”", systemImage: "exclamationmark.circle")
-                    .font(.caption)
-                    .foregroundStyle(.orange)
             }
 
             HStack {

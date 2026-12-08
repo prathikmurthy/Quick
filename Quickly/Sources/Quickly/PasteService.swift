@@ -5,12 +5,12 @@ import Foundation
 final class PasteService {
     private let restoreDelay: TimeInterval = 0.1
 
-    func paste(url: String) {
+    func paste(text: String) {
         let pasteboard = NSPasteboard.general
         let archive = PasteboardArchive(pasteboard: pasteboard)
 
         pasteboard.clearContents()
-        pasteboard.setString(url, forType: .string)
+        pasteboard.setString(text, forType: .string)
 
         postCommandV()
 

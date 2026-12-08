@@ -35,8 +35,12 @@ struct SiteIconView: View {
             }
         }
         .frame(width: diameter, height: diameter)
-        .task(id: snippet.iconURL.absoluteString) {
-            siteImage = await SiteIconCache.shared.load(url: snippet.iconURL)
+        .task(id: snippet.iconURL?.absoluteString ?? snippet.fallbackSymbolName) {
+            guard let iconURL = snippet.iconURL else {
+                siteImage = nil
+                return
+            }
+            siteImage = await SiteIconCache.shared.load(url: iconURL)
         }
     }
 }
