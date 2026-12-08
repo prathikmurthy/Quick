@@ -49,6 +49,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             AppState.shared.refreshTrustSnapshot()
             reloadMonitor()
             await SiteIconCache.shared.prefetch(urls: SlotConfigurationStore.shared.iconURLs)
+            OnboardingWindowController.shared.showIfNeeded()
         }
 
         permissionPollTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in

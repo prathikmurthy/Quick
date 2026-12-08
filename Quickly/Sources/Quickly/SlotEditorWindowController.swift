@@ -9,6 +9,10 @@ final class SlotEditorWindowController: NSObject, NSWindowDelegate {
 
     private var window: NSWindow?
 
+    var isVisible: Bool {
+        window?.isVisible == true
+    }
+
     func show() {
         if window == nil {
             let hosting = NSHostingView(rootView: SlotEditorView())
