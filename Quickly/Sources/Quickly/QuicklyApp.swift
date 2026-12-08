@@ -24,6 +24,10 @@ struct QuicklyApp: App {
 
             Divider()
 
+            Button("Check for Updates…") {
+                UpdateChecker.checkAndPresent()
+            }
+
             Button("Quit Quickly") {
                 NSApp.terminate(nil)
             }
