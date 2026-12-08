@@ -80,6 +80,24 @@ struct SlotEditorView: View {
             }
 
             VStack(alignment: .leading, spacing: 8) {
+                Text("Accent color")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                HStack(spacing: 12) {
+                    ColorPicker("", selection: store.bindingAccentColor(for: selectedSlot), supportsOpacity: false)
+                        .labelsHidden()
+                        .frame(width: 44, height: 28)
+                    Text(record.trimmedAccentHex.isEmpty ? "Default ring highlight" : "#\(record.trimmedAccentHex)")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Button("Reset") {
+                        store.updateSlotAccent(for: selectedSlot, hex: "")
+                    }
+                    .disabled(record.trimmedAccentHex.isEmpty)
+                }
+            }
+
+            VStack(alignment: .leading, spacing: 8) {
                 Text("Icon image URL")
                     .font(.caption)
                     .foregroundStyle(.secondary)

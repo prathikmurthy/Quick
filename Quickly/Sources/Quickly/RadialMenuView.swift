@@ -11,7 +11,7 @@ struct RadialMenuView: View {
     var centerCaption: String = "Cancel"
 
     private let size = RadialGeometry.panelSize
-    private let highlight = Color(red: 0.93, green: 0.36, blue: 0.44)
+    private let defaultHighlight = Color(red: 0.93, green: 0.36, blue: 0.44)
     private let ringStroke = Color.white.opacity(0.14)
 
     private var selectedSlotModel: RadialSlot? {
@@ -92,9 +92,10 @@ struct RadialMenuView: View {
 
                 let isSelected = viewModel.selectedSlot == slot.id
                 if isSelected {
+                    let accent = slot.accentColor ?? defaultHighlight
                     context.fill(
                         wedge,
-                        with: .color(highlight.opacity(slot.isEmpty ? 0.22 : 0.42))
+                        with: .color(accent.opacity(slot.isEmpty ? 0.22 : 0.42))
                     )
                 } else if !slot.isEmpty {
                     context.fill(wedge, with: .color(Color.white.opacity(0.04)))

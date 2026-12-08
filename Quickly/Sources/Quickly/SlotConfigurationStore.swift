@@ -1,4 +1,5 @@
 import Foundation
+import QuicklyCore
 import SwiftUI
 
 struct SlotRecord: Codable, Identifiable, Equatable {
@@ -6,6 +7,8 @@ struct SlotRecord: Codable, Identifiable, Equatable {
     var label: String
     var urlString: String
     var iconURLString: String
+    /// Optional six-digit RGB hex (no `#`) for wedge highlight and fallback icon tint.
+    var accentColorHex: String
 
     /// Stored as `urlString` on disk for compatibility; holds URL or plain text.
     var pasteValue: String {
@@ -22,15 +25,26 @@ struct SlotRecord: Codable, Identifiable, Equatable {
 
     var isEmpty: Bool { pasteValue.isEmpty }
 
-    enum CodingKeys: String, CodingKey {
-        case id, label, urlString, iconURLString
+    var trimmedAccentHex: String {
+        accentColorHex.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    init(id: Int, label: String, urlString: String, iconURLString: String = "") {
+    enum CodingKeys: String, CodingKey {
+        case id, label, urlString, iconURLString, accentColorHex
+    }
+
+    init(
+        id: Int,
+        label: String,
+        urlString: String,
+        iconURLString: String = "",
+        accentColorHex: String = ""
+    ) {
         self.id = id
         self.label = label
         self.urlString = urlString
         self.iconURLString = iconURLString
+        self.accentColorHex = accentColorHex
     }
 
     init(from decoder: Decoder) throws {
@@ -39,6 +53,7 @@ struct SlotRecord: Codable, Identifiable, Equatable {
         label = try container.decode(String.self, forKey: .label)
         urlString = try container.decode(String.self, forKey: .urlString)
         iconURLString = try container.decodeIfPresent(String.self, forKey: .iconURLString) ?? ""
+        accentColorHex = try container.decodeIfPresent(String.self, forKey: .accentColorHex) ?? ""
     }
 }
 
@@ -69,7 +84,8 @@ final class SlotConfigurationStore: ObservableObject {
             RadialSlot(
                 id: record.id,
                 snippet: Self.snippet(from: record),
-                title: record.trimmedLabel.isEmpty ? nil : record.trimmedLabel
+                title: record.trimmedLabel.isEmpty ? nil : record.trimmedLabel,
+                accentColor: Self.accentColor(for: record)
             )
         }
     }
@@ -106,8 +122,27 @@ final class SlotConfigurationStore: ObservableObject {
         )
     }
 
+    func bindingAccentColor(for index: Int) -> Binding<Color> {
+        Binding(
+            get: {
+                if let color = Self.accentColor(for: self.slots[index]) {
+                    return color
+                }
+                return Color(red: 0.93, green: 0.36, blue: 0.44)
+            },
+            set: { newColor in
+                let hex = newColor.quicklyHexRGB() ?? ""
+                self.updateSlot(index) { $0.accentColorHex = hex }
+            }
+        )
+    }
+
     func resetIconToSiteDefault(for index: Int) {
         updateSlot(index) { $0.iconURLString = "" }
+    }
+
+    func updateSlotAccent(for index: Int, hex: String) {
+        updateSlot(index) { $0.accentColorHex = hex }
     }
 
     func clearSlot(_ index: Int) {
@@ -115,7 +150,13 @@ final class SlotConfigurationStore: ObservableObject {
             $0.label = ""
             $0.urlString = ""
             $0.iconURLString = ""
+            $0.accentColorHex = ""
         }
+    }
+
+    static func accentColor(for record: SlotRecord) -> Color? {
+        guard !record.trimmedAccentHex.isEmpty else { return nil }
+        return Color(hex: record.trimmedAccentHex)
     }
 
     private func updateSlot(_ index: Int, mutation: (inout SlotRecord) -> Void) {
@@ -167,12 +208,16 @@ final class SlotConfigurationStore: ObservableObject {
             displayLabel = value
         }
 
+        let tint = accentColor(for: record)
+            ?? (httpHost(in: value).map { iconColor(for: $0) }
+                ?? Color(red: 0.45, green: 0.5, blue: 0.58))
+
         if let host = httpHost(in: value) {
             return Snippet(
                 label: displayLabel,
                 fallbackSymbolName: "link",
                 pasteValue: value,
-                iconColor: iconColor(for: host),
+                iconColor: tint,
                 iconURL: resolveIconURL(record: record, pageHost: host)
             )
         }
@@ -181,7 +226,7 @@ final class SlotConfigurationStore: ObservableObject {
             label: displayLabel,
             fallbackSymbolName: fallbackSymbol(forPlainText: value),
             pasteValue: value,
-            iconColor: Color(red: 0.45, green: 0.5, blue: 0.58),
+            iconColor: tint,
             iconURL: customIconURL(record: record)
         )
     }
