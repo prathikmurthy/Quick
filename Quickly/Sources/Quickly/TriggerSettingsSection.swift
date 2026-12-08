@@ -23,7 +23,7 @@ struct TriggerSettingsSection: View {
                     .background(Color.primary.opacity(0.06))
                     .clipShape(RoundedRectangle(cornerRadius: 6))
 
-                Button(isRecording ? "Press keys…" : "Change…") {
+                Button(isRecording ? "Cancel" : "Change…") {
                     if isRecording {
                         stopRecording()
                     } else {
@@ -38,7 +38,7 @@ struct TriggerSettingsSection: View {
                 .disabled(triggerStore.binding == .defaultLeftOption)
             }
 
-            Text("Press the key or combo you want to hold (e.g. Left ⌥, ⌘⇧K).")
+            Text(recordingHint)
                 .font(.caption)
                 .foregroundStyle(isRecording ? Color.orange : Color.clear)
                 .frame(maxWidth: .infinity, minHeight: 34, alignment: .topLeading)
@@ -56,6 +56,13 @@ struct TriggerSettingsSection: View {
         .onDisappear {
             stopRecording()
         }
+    }
+
+    private var recordingHint: String {
+        if isRecording {
+            return "Press the key or combo you want to hold, or click Cancel."
+        }
+        return "Press the key or combo you want to hold (e.g. Left ⌥, ⌘⇧K)."
     }
 
     private func startRecording() {
