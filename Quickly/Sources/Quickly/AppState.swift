@@ -18,7 +18,7 @@ final class AppState: ObservableObject {
         switch monitorResult {
         case .active:
             isMonitoring = true
-            statusLine = "Ready — hold Left ⌥"
+            refreshReadyHint()
         case .needsAccessibility:
             isMonitoring = false
             statusLine = accessibilityTrusted
@@ -27,6 +27,12 @@ final class AppState: ObservableObject {
         case .failed(let reason):
             isMonitoring = false
             statusLine = reason
+        }
+    }
+
+    func refreshReadyHint() {
+        if isMonitoring {
+            statusLine = TriggerConfigurationStore.shared.readyHint
         }
     }
 }

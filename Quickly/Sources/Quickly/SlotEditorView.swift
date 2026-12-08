@@ -48,7 +48,11 @@ struct SlotEditorView: View {
     }
 
     private var editorColumn: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 20) {
+            TriggerSettingsSection()
+
+            Divider()
+
             Text("Slot \(selectedSlot + 1) of \(RadialLayout.slotCount)")
                 .font(.title3.weight(.semibold))
 

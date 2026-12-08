@@ -12,7 +12,8 @@ enum MonitorStartResult: Equatable {
 @MainActor
 final class EventMonitor {
     private var globalFlagsMonitor: Any?
-    private var isLeftOptionHeld = false
+    private var globalKeyMonitor: Any?
+    private var isTriggerHeld = false
     private var selectedSlot: Int?
 
     private let overlayController: OverlayController
@@ -25,25 +26,38 @@ final class EventMonitor {
         }
     }
 
-  func start() -> MonitorStartResult {
+    func start() -> MonitorStartResult {
         stop()
 
         guard AXIsProcessTrusted() else {
             return .needsAccessibility
         }
 
-        // Global monitors require Accessibility; Input Monitoring can also block on newer macOS.
+        let binding = TriggerConfigurationStore.shared.binding
 
-        globalFlagsMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.flagsChanged]) { [weak self] event in
-            Task { @MainActor in
-                self?.handleModifierEvent(keyCode: event.keyCode, optionDown: event.modifierFlags.contains(.option))
+        if binding.isModifierHold {
+            globalFlagsMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.flagsChanged]) { [weak self] event in
+                Task { @MainActor in
+                    self?.handleModifierFlagsChanged(event)
+                }
             }
-        }
-
-        guard globalFlagsMonitor != nil else {
-            return .failed(
-                "Could not install global key monitor. Enable Accessibility for this app, then quit and reopen."
-            )
+            guard globalFlagsMonitor != nil else {
+                return .failed(
+                    "Could not install global key monitor. Enable Accessibility for Quickly, then quit and reopen."
+                )
+            }
+        } else {
+            let mask: NSEvent.EventTypeMask = [.keyDown, .keyUp]
+            globalKeyMonitor = NSEvent.addGlobalMonitorForEvents(matching: mask) { [weak self] event in
+                Task { @MainActor in
+                    self?.handleKeyEvent(event)
+                }
+            }
+            guard globalKeyMonitor != nil else {
+                return .failed(
+                    "Could not install global key monitor. Enable Accessibility for Quickly, then quit and reopen."
+                )
+            }
         }
 
         return .active
@@ -54,27 +68,59 @@ final class EventMonitor {
             NSEvent.removeMonitor(globalFlagsMonitor)
             self.globalFlagsMonitor = nil
         }
-        isLeftOptionHeld = false
+        if let globalKeyMonitor {
+            NSEvent.removeMonitor(globalKeyMonitor)
+            self.globalKeyMonitor = nil
+        }
+        isTriggerHeld = false
         selectedSlot = nil
         overlayController.dismiss()
     }
 
-    private func handleModifierEvent(keyCode: UInt16, optionDown: Bool) {
-        guard keyCode == UInt16(kVK_Option) else { return }
+    private func arm() {
+        guard !isTriggerHeld else { return }
+        isTriggerHeld = true
+        selectedSlot = nil
+        overlayController.show(atScreenPoint: NSEvent.mouseLocation)
+    }
 
-        if optionDown && !isLeftOptionHeld {
-            isLeftOptionHeld = true
-            selectedSlot = nil
-            let loc = NSEvent.mouseLocation
-            overlayController.show(atScreenPoint: loc)
-        } else if !optionDown && isLeftOptionHeld {
-            isLeftOptionHeld = false
-            let slot = selectedSlot
-            overlayController.dismiss()
-            if let slot, let text = SlotConfigurationStore.shared.pasteValue(forSlot: slot) {
-                pasteService.paste(text: text)
-            }
-            selectedSlot = nil
+    private func disarm() {
+        guard isTriggerHeld else { return }
+        isTriggerHeld = false
+        let slot = selectedSlot
+        overlayController.dismiss()
+        if let slot, let text = SlotConfigurationStore.shared.pasteValue(forSlot: slot) {
+            pasteService.paste(text: text)
+        }
+        selectedSlot = nil
+    }
+
+    private func handleModifierFlagsChanged(_ event: NSEvent) {
+        let binding = TriggerConfigurationStore.shared.binding
+        guard binding.isModifierHold, event.keyCode == binding.keyCode else { return }
+        guard let flag = binding.heldModifierFlag() else { return }
+
+        if event.modifierFlags.contains(flag) {
+            arm()
+        } else {
+            disarm()
+        }
+    }
+
+    private func handleKeyEvent(_ event: NSEvent) {
+        let store = TriggerConfigurationStore.shared
+        let binding = store.binding
+        guard !binding.isModifierHold else { return }
+
+        switch event.type {
+        case .keyDown:
+            guard event.keyCode == binding.keyCode, store.matchesModifiers(of: event) else { return }
+            arm()
+        case .keyUp:
+            guard event.keyCode == binding.keyCode, isTriggerHeld else { return }
+            disarm()
+        default:
+            break
         }
     }
 }

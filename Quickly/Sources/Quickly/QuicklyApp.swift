@@ -63,6 +63,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             name: NSApplication.didBecomeActiveNotification,
             object: nil
         )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(triggerDidChange),
+            name: .quicklyTriggerDidChange,
+            object: nil
+        )
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -72,6 +78,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func applicationDidBecomeActive() {
         reloadMonitorIfNeeded()
+    }
+
+    @objc private func triggerDidChange() {
+        reloadMonitor()
+        AppState.shared.refreshReadyHint()
     }
 
     @MainActor
