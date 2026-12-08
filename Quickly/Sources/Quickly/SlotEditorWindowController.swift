@@ -30,6 +30,10 @@ final class SlotEditorWindowController: NSObject, NSWindowDelegate {
             self.window = window
         }
 
+        window?.setContentSize(Self.windowSize)
+        window?.minSize = Self.windowSize
+        window?.maxSize = Self.windowSize
+
         NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
         window?.makeKeyAndOrderFront(nil)
