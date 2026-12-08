@@ -13,10 +13,21 @@ macOS menu bar utility: hold **Left Option**, aim at a link on the radial menu, 
 
 ```bash
 cd Quickly
+swift run QuicklyCoreSelfTest
 swift build -c release
 ./scripts/build-app.sh
 open dist/Quickly.app
 ```
+
+### Release zip
+
+```bash
+cd Quickly
+chmod +x scripts/release.sh
+./scripts/release.sh
+```
+
+Creates `dist/Quickly-<version>-b<build>.zip` from the signed app (version from `Sources/Quickly/Info.plist`).
 
 Enable **Accessibility** (and **Input Monitoring** if prompted) for `Quickly.app` in System Settings.
 
