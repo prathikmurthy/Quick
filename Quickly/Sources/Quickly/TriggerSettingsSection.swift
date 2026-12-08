@@ -30,6 +30,7 @@ struct TriggerSettingsSection: View {
                         startRecording()
                     }
                 }
+                .frame(width: 92, alignment: .leading)
 
                 Button("Reset") {
                     triggerStore.resetToDefault()
@@ -37,11 +38,11 @@ struct TriggerSettingsSection: View {
                 .disabled(triggerStore.binding == .defaultLeftOption)
             }
 
-            if isRecording {
-                Text("Press and release the key or combo you want to hold (e.g. Left ⌥, ⌘⇧K).")
-                    .font(.caption)
-                    .foregroundStyle(.orange)
-            }
+            Text("Press the key or combo you want to hold (e.g. Left ⌥, ⌘⇧K).")
+                .font(.caption)
+                .foregroundStyle(isRecording ? Color.orange : Color.clear)
+                .frame(maxWidth: .infinity, minHeight: 34, alignment: .topLeading)
+                .accessibilityHidden(!isRecording)
         }
         .onDisappear {
             stopRecording()
