@@ -5,8 +5,13 @@ let package = Package(
     name: "Quickly",
     platforms: [.macOS(.v14)],
     targets: [
+        .target(
+            name: "QuicklyCore",
+            path: "Sources/QuicklyCore"
+        ),
         .executableTarget(
             name: "Quickly",
+            dependencies: ["QuicklyCore"],
             path: "Sources/Quickly",
             exclude: ["Info.plist"],
             linkerSettings: [
@@ -15,6 +20,11 @@ let package = Package(
                 .linkedFramework("ApplicationServices"),
                 .linkedFramework("Carbon"),
             ]
+        ),
+        .executableTarget(
+            name: "QuicklyCoreSelfTest",
+            dependencies: ["QuicklyCore"],
+            path: "Sources/QuicklyCoreSelfTest"
         ),
     ]
 )

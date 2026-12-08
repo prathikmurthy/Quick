@@ -1,3 +1,4 @@
+import QuicklyCore
 import SwiftUI
 
 struct SlotEditorView: View {

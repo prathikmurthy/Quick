@@ -196,79 +196,24 @@ final class SlotConfigurationStore: ObservableObject {
     ]
 
     static func snippet(from record: SlotRecord) -> Snippet? {
-        guard !record.isEmpty else { return nil }
-
-        let value = record.pasteValue
-        let displayLabel: String
-        if !record.trimmedLabel.isEmpty {
-            displayLabel = record.trimmedLabel
-        } else if let host = httpHost(in: value) {
-            displayLabel = host
-        } else {
-            displayLabel = value
-        }
-
-        let tint = accentColor(for: record)
-            ?? (httpHost(in: value).map { iconColor(for: $0) }
-                ?? Color(red: 0.45, green: 0.5, blue: 0.58))
-
-        if let host = httpHost(in: value) {
-            return Snippet(
-                label: displayLabel,
-                fallbackSymbolName: "link",
-                pasteValue: value,
-                iconColor: tint,
-                iconURL: resolveIconURL(record: record, pageHost: host)
-            )
-        }
-
+        guard let built = SlotSnippetBuilder.snippet(from: record.dto) else { return nil }
         return Snippet(
-            label: displayLabel,
-            fallbackSymbolName: fallbackSymbol(forPlainText: value),
-            pasteValue: value,
-            iconColor: tint,
-            iconURL: customIconURL(record: record)
+            label: built.label,
+            fallbackSymbolName: built.fallbackSymbolName,
+            pasteValue: built.pasteValue,
+            iconColor: Color(hex: built.iconColorHex) ?? Color(red: 0.45, green: 0.5, blue: 0.58),
+            iconURL: built.iconURLString.flatMap(URL.init(string:))
         )
     }
+}
 
-    private static func httpHost(in value: String) -> String? {
-        guard let url = URL(string: value), let scheme = url.scheme?.lowercased(),
-              scheme == "http" || scheme == "https", let host = url.host, !host.isEmpty else {
-            return nil
-        }
-        return host
-    }
-
-    private static func customIconURL(record: SlotRecord) -> URL? {
-        guard !record.trimmedIconURL.isEmpty else { return nil }
-        return URL(string: record.trimmedIconURL)
-    }
-
-    private static func resolveIconURL(record: SlotRecord, pageHost: String) -> URL? {
-        if let custom = customIconURL(record: record) {
-            return custom
-        }
-        return URL(string: "https://www.google.com/s2/favicons?domain=\(pageHost)&sz=128")
-    }
-
-    private static func fallbackSymbol(forPlainText value: String) -> String {
-        if value.contains("@"), value.contains(".") {
-            return "envelope.fill"
-        }
-        if value.allSatisfy({ $0.isNumber || $0 == "+" || $0 == "-" || $0 == " " || $0 == "(" || $0 == ")" }) {
-            return "phone.fill"
-        }
-        return "text.quote"
-    }
-
-    private static func iconColor(for host: String) -> Color {
-        let lower = host.lowercased()
-        if lower.contains("linkedin") {
-            return Color(red: 0.28, green: 0.52, blue: 0.96)
-        }
-        if lower.contains("github") {
-            return Color(red: 0.2, green: 0.2, blue: 0.22)
-        }
-        return Color(red: 0.18, green: 0.78, blue: 0.76)
+private extension SlotRecord {
+    var dto: SlotRecordDTO {
+        SlotRecordDTO(
+            label: label,
+            pasteValue: pasteValue,
+            iconURLString: iconURLString,
+            accentColorHex: accentColorHex
+        )
     }
 }

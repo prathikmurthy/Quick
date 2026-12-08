@@ -1,3 +1,4 @@
+import QuicklyCore
 import SwiftUI
 
 final class RadialMenuViewModel: ObservableObject {

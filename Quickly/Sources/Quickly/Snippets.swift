@@ -24,7 +24,3 @@ struct RadialSlot: Identifiable {
         return snippet?.label
     }
 }
-
-enum RadialLayout {
-    static let slotCount = 8
-}
