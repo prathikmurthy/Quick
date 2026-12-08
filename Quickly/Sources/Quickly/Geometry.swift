@@ -1,8 +1,10 @@
+import AppKit
 import CoreGraphics
 import Foundation
 
 enum RadialGeometry {
     static let panelSize: CGFloat = 360
+    static let screenMargin: CGFloat = 16
     static let outerRadius: CGFloat = 156
     static let innerRadius: CGFloat = 58
     static let deadZoneRadius: CGFloat = 46
@@ -74,5 +76,30 @@ enum RadialGeometry {
         }
 
         return index
+    }
+
+    /// Keeps the full panel on the visible area of the screen containing `cursor` (menu bar / dock aware).
+    static func clampedPanelFrame(centeringOn cursor: CGPoint, panelSize: CGFloat = panelSize) -> CGRect {
+        let screen = NSScreen.screens.first { NSMouseInRect(cursor, $0.frame, false) } ?? NSScreen.main
+        let visible = screen?.visibleFrame ?? NSScreen.main?.visibleFrame ?? .zero
+        let margin = screenMargin
+
+        var origin = CGPoint(
+            x: cursor.x - panelSize / 2,
+            y: cursor.y - panelSize / 2
+        )
+
+        let minX = visible.minX + margin
+        let minY = visible.minY + margin
+        let maxX = visible.maxX - panelSize - margin
+        let maxY = visible.maxY - panelSize - margin
+
+        origin.x = max(minX, min(origin.x, maxX))
+        origin.y = max(minY, min(origin.y, maxY))
+
+        return CGRect(
+            origin: origin,
+            size: CGSize(width: panelSize, height: panelSize)
+        )
     }
 }

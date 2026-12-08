@@ -19,11 +19,7 @@ final class OverlayController: NSObject {
         viewModel.appearanceProgress = 0
         viewModel.selectedSlot = nil
 
-        let origin = CGPoint(
-            x: screenPoint.x - size / 2,
-            y: screenPoint.y - size / 2
-        )
-        panelFrameInScreen = CGRect(origin: origin, size: CGSize(width: size, height: size))
+        panelFrameInScreen = RadialGeometry.clampedPanelFrame(centeringOn: screenPoint, panelSize: size)
 
         let content = RadialMenuView(
             viewModel: viewModel,
