@@ -5,15 +5,17 @@ import SwiftUI
 final class SlotEditorWindowController: NSObject, NSWindowDelegate {
     static let shared = SlotEditorWindowController()
 
+    private static let windowSize = NSSize(width: 820, height: 620)
+
     private var window: NSWindow?
 
     func show() {
         if window == nil {
             let hosting = NSHostingView(rootView: SlotEditorView())
-            let frame = NSRect(x: 0, y: 0, width: 800, height: 560)
+            let frame = NSRect(origin: .zero, size: Self.windowSize)
             let window = NSWindow(
                 contentRect: frame,
-                styleMask: [.titled, .closable, .miniaturizable, .resizable],
+                styleMask: [.titled, .closable, .miniaturizable],
                 backing: .buffered,
                 defer: false
             )
@@ -22,7 +24,9 @@ final class SlotEditorWindowController: NSObject, NSWindowDelegate {
             window.center()
             window.isReleasedWhenClosed = false
             window.delegate = self
-            window.minSize = NSSize(width: 720, height: 480)
+            window.minSize = Self.windowSize
+            window.maxSize = Self.windowSize
+            window.setContentSize(Self.windowSize)
             self.window = window
         }
 

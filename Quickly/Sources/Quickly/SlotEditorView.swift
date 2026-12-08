@@ -11,7 +11,7 @@ struct SlotEditorView: View {
             editorColumn
         }
         .padding(24)
-        .frame(minWidth: 760, minHeight: 560)
+        .frame(width: 772, height: 572)
         .onAppear {
             previewModel.appearanceProgress = 1
             syncPreviewSelection()
