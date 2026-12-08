@@ -9,46 +9,21 @@ struct QuicklyApp: App {
 
     var body: some Scene {
         MenuBarExtra("Quickly", systemImage: appState.isMonitoring ? "point.3.connected.trianglepath.dotted" : "exclamationmark.triangle") {
-            Text(appState.statusLine)
-                .foregroundStyle(appState.isMonitoring ? Color.secondary : Color.orange)
-            Text("Accessibility: \(appState.accessibilityTrusted ? "trusted" : "not trusted")")
-                .font(.caption)
-                .foregroundStyle(appState.accessibilityTrusted ? Color.green : Color.orange)
-            Text(appState.bundleIdentifier)
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-            Text(appState.bundlePath)
-                .font(.caption2)
-                .foregroundStyle(.tertiary)
-                .textSelection(.enabled)
+            if !appState.isMonitoring {
+                Text(appState.statusLine)
+                    .foregroundStyle(.orange)
+                Button("Open Accessibility Settings…") {
+                    AppDelegate.fixPermissions()
+                }
+                Divider()
+            }
+
             Button("Edit Links…") {
                 SlotEditorWindowController.shared.show()
             }
+
             Divider()
-            Button("Test ring at cursor (3s)") {
-                Task { @MainActor in
-                    AppDelegate.shared?.showTestRing()
-                }
-            }
-            Button("Request Accessibility prompt again") {
-                AppDelegate.requestAccessibilityPrompt()
-                Task { @MainActor in
-                    try? await Task.sleep(for: .milliseconds(500))
-                    AppDelegate.shared?.reloadMonitor()
-                }
-            }
-            Button("Reload permissions & monitor") {
-                Task { @MainActor in
-                    AppDelegate.shared?.reloadMonitor()
-                }
-            }
-            Button("Open Accessibility Settings…") {
-                AppDelegate.openAccessibilitySettings()
-            }
-            Button("Open Input Monitoring Settings…") {
-                AppDelegate.openInputMonitoringSettings()
-            }
-            Divider()
+
             Button("Quit Quickly") {
                 NSApp.terminate(nil)
             }
@@ -92,23 +67,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         permissionPollTimer?.invalidate()
-        Task { @MainActor in
-            eventMonitor?.stop()
-        }
+        eventMonitor?.stop()
     }
 
     @objc private func applicationDidBecomeActive() {
-        Task { @MainActor in
-            reloadMonitorIfNeeded()
-        }
-    }
-
-    @MainActor
-    func showTestRing() {
-        overlayController.show(atScreenPoint: NSEvent.mouseLocation)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
-            self?.overlayController.dismiss()
-        }
+        reloadMonitorIfNeeded()
     }
 
     @MainActor
@@ -117,7 +80,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if eventMonitor == nil {
             eventMonitor = EventMonitor(overlayController: overlayController)
         }
-        let result = eventMonitor?.start() ?? .failed("Monitor failed to initialize.")
+        let result = eventMonitor?.start() ?? .failed("Could not start the keyboard monitor.")
         AppState.shared.update(monitorResult: result)
     }
 
@@ -138,22 +101,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Self.requestAccessibilityPrompt()
     }
 
+    static func fixPermissions() {
+        requestAccessibilityPrompt()
+        openAccessibilitySettings()
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(400))
+            shared?.reloadMonitor()
+        }
+    }
+
     static func requestAccessibilityPrompt() {
         let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
         _ = AXIsProcessTrustedWithOptions(options)
     }
 
     static func openAccessibilitySettings() {
-        openPrivacyPane("Privacy_Accessibility")
-    }
-
-    static func openInputMonitoringSettings() {
-        openPrivacyPane("Privacy_ListenEvent")
-    }
-
-    private static func openPrivacyPane(_ anchor: String) {
-        let urlString = "x-apple.systempreferences:com.apple.preference.security?\(anchor)"
-        guard let url = URL(string: urlString) else { return }
+        guard let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") else {
+            return
+        }
         NSWorkspace.shared.open(url)
     }
 }
