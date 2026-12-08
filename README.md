@@ -20,6 +20,27 @@ open dist/Quickly.app
 
 Enable **Accessibility** (and **Input Monitoring** if prompted) for `Quickly.app` in System Settings.
 
+### Stop re-enabling Accessibility every build
+
+macOS binds Accessibility to your app’s **code signature**, not just its name.
+
+| How you run / sign | Permissions after rebuild |
+|--------------------|---------------------------|
+| `swift run` or ad-hoc `codesign -s -` | **Reset** — new binary hash each time |
+| `./scripts/build-app.sh` with **Apple Development** cert (Xcode) | **Usually keep** — same bundle ID + team |
+| Fixed install path (e.g. `/Applications/Quickly.app`) | Enable **once** for that copy |
+
+`build-app.sh` automatically uses your **Apple Development** or **Developer ID** identity when available.
+
+Install a stable copy you always launch:
+
+```bash
+QUICKLY_INSTALL=/Applications ./scripts/build-app.sh
+# or: QUICKLY_INSTALL="$HOME/Applications" ./scripts/build-app.sh
+```
+
+Grant Accessibility to that `Quickly.app`, then only rebuild/reinstall over the same path — don’t toggle permissions unless you switch signing identity or bundle ID.
+
 ## Customize links
 
 Edit [`Quickly/Sources/Quickly/Snippets.swift`](Quickly/Sources/Quickly/Snippets.swift).
