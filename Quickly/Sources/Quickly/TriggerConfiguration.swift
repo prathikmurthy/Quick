@@ -42,6 +42,7 @@ final class TriggerConfigurationStore: ObservableObject {
     static let shared = TriggerConfigurationStore()
 
     @Published private(set) var binding: TriggerBinding
+    @Published private(set) var warnings: [String] = []
 
     private let fileURL: URL
 
@@ -58,6 +59,7 @@ final class TriggerConfigurationStore: ObservableObject {
             binding = .defaultLeftOption
             save()
         }
+        refreshWarnings()
     }
 
     var readyHint: String {
@@ -66,8 +68,13 @@ final class TriggerConfigurationStore: ObservableObject {
 
     func update(_ newBinding: TriggerBinding) {
         binding = newBinding
+        refreshWarnings()
         save()
         NotificationCenter.default.post(name: .quicklyTriggerDidChange, object: nil)
+    }
+
+    func refreshWarnings() {
+        warnings = TriggerValidator.warnings(for: binding)
     }
 
     func resetToDefault() {

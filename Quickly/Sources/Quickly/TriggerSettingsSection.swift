@@ -43,6 +43,15 @@ struct TriggerSettingsSection: View {
                 .foregroundStyle(isRecording ? Color.orange : Color.clear)
                 .frame(maxWidth: .infinity, minHeight: 34, alignment: .topLeading)
                 .accessibilityHidden(!isRecording)
+
+            VStack(alignment: .leading, spacing: 4) {
+                ForEach(triggerStore.warnings, id: \.self) { warning in
+                    Label(warning, systemImage: "exclamationmark.triangle.fill")
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                }
+            }
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .topLeading)
         }
         .onDisappear {
             stopRecording()

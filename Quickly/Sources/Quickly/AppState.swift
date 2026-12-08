@@ -26,7 +26,11 @@ final class AppState: ObservableObject {
                 : "Turn on Accessibility for Quickly to use the radial menu."
         case .failed(let reason):
             isMonitoring = false
-            statusLine = reason
+            if TriggerConfigurationStore.shared.warnings.isEmpty {
+                statusLine = reason
+            } else {
+                statusLine = "\(reason) \(TriggerConfigurationStore.shared.warnings.first ?? "")"
+            }
         }
     }
 
