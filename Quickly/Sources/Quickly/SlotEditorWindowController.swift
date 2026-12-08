@@ -5,7 +5,7 @@ import SwiftUI
 final class SlotEditorWindowController: NSObject, NSWindowDelegate {
     static let shared = SlotEditorWindowController()
 
-    private static let windowSize = NSSize(width: 820, height: 620)
+    private static let windowSize = NSSize(width: 1000, height: 740)
 
     private var window: NSWindow?
 
