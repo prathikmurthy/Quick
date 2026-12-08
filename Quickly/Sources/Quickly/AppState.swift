@@ -18,7 +18,7 @@ final class AppState: ObservableObject {
         switch monitorResult {
         case .active:
             isMonitoring = true
-            statusLine = ""
+            statusLine = "Ready — hold Left ⌥"
         case .needsAccessibility:
             isMonitoring = false
             statusLine = accessibilityTrusted

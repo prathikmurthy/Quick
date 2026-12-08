@@ -9,17 +9,17 @@ struct QuicklyApp: App {
 
     var body: some Scene {
         MenuBarExtra("Quickly", systemImage: appState.isMonitoring ? "point.3.connected.trianglepath.dotted" : "exclamationmark.triangle") {
-            if !appState.isMonitoring {
-                Text(appState.statusLine)
-                    .foregroundStyle(.orange)
-                Button("Open Accessibility Settings…") {
-                    AppDelegate.fixPermissions()
-                }
-                Divider()
-            }
+            Text(appState.statusLine)
+                .foregroundStyle(appState.isMonitoring ? Color.secondary : Color.orange)
+
+            Divider()
 
             Button("Edit Links…") {
                 SlotEditorWindowController.shared.show()
+            }
+
+            Button("Open Accessibility Settings…") {
+                AppDelegate.fixPermissions()
             }
 
             Divider()
