@@ -11,7 +11,7 @@ struct SlotEditorView: View {
             editorColumn
         }
         .padding(24)
-        .frame(minWidth: 760, minHeight: 520)
+        .frame(minWidth: 760, minHeight: 560)
         .onAppear {
             previewModel.appearanceProgress = 1
             syncPreviewSelection()
@@ -55,7 +55,7 @@ struct SlotEditorView: View {
             let record = store.slots[selectedSlot]
 
             VStack(alignment: .leading, spacing: 8) {
-                Text("Label")
+                Text("Title")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 TextField("LinkedIn", text: store.bindingLabel(for: selectedSlot))
@@ -63,7 +63,7 @@ struct SlotEditorView: View {
             }
 
             VStack(alignment: .leading, spacing: 8) {
-                Text("URL")
+                Text("URL to paste")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 TextField("https://…", text: store.bindingURL(for: selectedSlot))
@@ -72,23 +72,46 @@ struct SlotEditorView: View {
                     .font(.system(.body, design: .monospaced))
             }
 
-            if record.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Icon image URL")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                TextField("Optional — PNG/JPG/ICO URL", text: store.bindingIconURL(for: selectedSlot))
+                    .textFieldStyle(.roundedBorder)
+                    .textContentType(.URL)
+                    .font(.system(.body, design: .monospaced))
+                HStack {
+                    Button("Use site favicon") {
+                        store.resetIconToSiteDefault(for: selectedSlot)
+                    }
+                    .disabled(record.trimmedIconURL.isEmpty)
+                }
+                Text("Leave empty to use the favicon from the paste URL’s domain.")
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+            }
+
+            if record.isEmpty && record.trimmedLabel.isEmpty {
                 Label("Empty slot — nothing to paste here", systemImage: "circle.dashed")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else if let snippet = SlotConfigurationStore.snippet(from: record) {
                 HStack(spacing: 10) {
-                    SiteIconView(snippet: snippet, diameter: 32, iconPadding: 5)
+                    SiteIconView(snippet: snippet, diameter: 36, iconPadding: 5)
                     Text(snippet.label)
                         .font(.subheadline)
                 }
+            } else if !record.trimmedLabel.isEmpty {
+                Label("Add a URL to enable paste for “\(record.trimmedLabel)”", systemImage: "exclamationmark.circle")
+                    .font(.caption)
+                    .foregroundStyle(.orange)
             }
 
             HStack {
                 Button("Clear slot") {
                     store.clearSlot(selectedSlot)
                 }
-                .disabled(record.isEmpty)
+                .disabled(record.isEmpty && record.trimmedLabel.isEmpty && record.trimmedIconURL.isEmpty)
                 Spacer()
             }
 

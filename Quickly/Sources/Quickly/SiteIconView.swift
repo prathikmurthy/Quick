@@ -35,7 +35,7 @@ struct SiteIconView: View {
             }
         }
         .frame(width: diameter, height: diameter)
-        .task(id: snippet.iconURL) {
+        .task(id: snippet.iconURL.absoluteString) {
             siteImage = await SiteIconCache.shared.load(url: snippet.iconURL)
         }
     }

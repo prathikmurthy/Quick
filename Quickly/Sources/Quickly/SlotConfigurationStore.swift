@@ -5,12 +5,40 @@ struct SlotRecord: Codable, Identifiable, Equatable {
     var id: Int
     var label: String
     var urlString: String
+    var iconURLString: String
 
     var trimmedURL: String {
         urlString.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    var trimmedLabel: String {
+        label.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    var trimmedIconURL: String {
+        iconURLString.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     var isEmpty: Bool { trimmedURL.isEmpty }
+
+    enum CodingKeys: String, CodingKey {
+        case id, label, urlString, iconURLString
+    }
+
+    init(id: Int, label: String, urlString: String, iconURLString: String = "") {
+        self.id = id
+        self.label = label
+        self.urlString = urlString
+        self.iconURLString = iconURLString
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(Int.self, forKey: .id)
+        label = try container.decode(String.self, forKey: .label)
+        urlString = try container.decode(String.self, forKey: .urlString)
+        iconURLString = try container.decodeIfPresent(String.self, forKey: .iconURLString) ?? ""
+    }
 }
 
 @MainActor
@@ -37,7 +65,11 @@ final class SlotConfigurationStore: ObservableObject {
 
     var radialSlots: [RadialSlot] {
         slots.map { record in
-            RadialSlot(id: record.id, snippet: Self.snippet(from: record))
+            RadialSlot(
+                id: record.id,
+                snippet: Self.snippet(from: record),
+                title: record.trimmedLabel.isEmpty ? nil : record.trimmedLabel
+            )
         }
     }
 
@@ -66,16 +98,30 @@ final class SlotConfigurationStore: ObservableObject {
         )
     }
 
+    func bindingIconURL(for index: Int) -> Binding<String> {
+        Binding(
+            get: { self.slots[index].iconURLString },
+            set: { newValue in self.updateSlot(index) { $0.iconURLString = newValue } }
+        )
+    }
+
+    func resetIconToSiteDefault(for index: Int) {
+        updateSlot(index) { $0.iconURLString = "" }
+    }
+
     func clearSlot(_ index: Int) {
         updateSlot(index) {
             $0.label = ""
             $0.urlString = ""
+            $0.iconURLString = ""
         }
     }
 
     private func updateSlot(_ index: Int, mutation: (inout SlotRecord) -> Void) {
         guard slots.indices.contains(index) else { return }
-        mutation(&slots[index])
+        var updated = slots
+        mutation(&updated[index])
+        slots = updated
         save()
         Task {
             await SiteIconCache.shared.prefetch(urls: iconURLs)
@@ -111,16 +157,22 @@ final class SlotConfigurationStore: ObservableObject {
         guard !record.isEmpty, let url = URL(string: record.trimmedURL), let host = url.host else {
             return nil
         }
-        let label = record.label.trimmingCharacters(in: .whitespacesAndNewlines)
-        let displayLabel = label.isEmpty ? host : label
-        let favicon = URL(string: "https://www.google.com/s2/favicons?domain=\(host)&sz=128")!
+        let displayLabel = record.trimmedLabel.isEmpty ? host : record.trimmedLabel
+        let iconURL = resolveIconURL(record: record, pageHost: host)
         return Snippet(
             label: displayLabel,
             fallbackSymbolName: "link",
             url: record.trimmedURL,
             iconColor: iconColor(for: host),
-            iconURL: favicon
+            iconURL: iconURL
         )
+    }
+
+    private static func resolveIconURL(record: SlotRecord, pageHost: String) -> URL {
+        if !record.trimmedIconURL.isEmpty, let custom = URL(string: record.trimmedIconURL) {
+            return custom
+        }
+        return URL(string: "https://www.google.com/s2/favicons?domain=\(pageHost)&sz=128")!
     }
 
     private static func iconColor(for host: String) -> Color {

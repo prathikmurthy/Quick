@@ -14,9 +14,17 @@ struct RadialMenuView: View {
     private let highlight = Color(red: 0.93, green: 0.36, blue: 0.44)
     private let ringStroke = Color.white.opacity(0.14)
 
-    private var selectedSnippet: Snippet? {
+    private var selectedSlotModel: RadialSlot? {
         guard let slot = viewModel.selectedSlot, slots.indices.contains(slot) else { return nil }
-        return slots[slot].snippet
+        return slots[slot]
+    }
+
+    private var selectedSnippet: Snippet? {
+        selectedSlotModel?.snippet
+    }
+
+    private var selectedTitle: String? {
+        selectedSlotModel?.ringTitle
     }
 
     var body: some View {
@@ -116,7 +124,9 @@ struct RadialMenuView: View {
             let selected = viewModel.selectedSlot == slot.id
             Group {
                 if let snippet = slot.snippet {
-                    iconBadge(snippet: snippet, selected: selected)
+                    iconBadge(snippet: snippet, title: slot.ringTitle, selected: selected)
+                } else if let title = slot.ringTitle {
+                    titledEmptyMarker(title: title, selected: selected)
                 } else {
                     emptySlotMarker(selected: selected)
                 }
@@ -125,15 +135,36 @@ struct RadialMenuView: View {
         }
     }
 
-    private func iconBadge(snippet: Snippet, selected: Bool) -> some View {
-        SiteIconView(snippet: snippet, diameter: 40, iconPadding: 6)
-            .overlay {
-                Circle()
-                    .stroke(Color.white.opacity(selected ? 0.65 : 0.22), lineWidth: selected ? 2 : 1)
+    private func iconBadge(snippet: Snippet, title: String?, selected: Bool) -> some View {
+        VStack(spacing: 4) {
+            SiteIconView(snippet: snippet, diameter: 40, iconPadding: 6)
+                .overlay {
+                    Circle()
+                        .stroke(Color.white.opacity(selected ? 0.65 : 0.22), lineWidth: selected ? 2 : 1)
+                }
+                .shadow(color: .black.opacity(selected ? 0.28 : 0.12), radius: selected ? 10 : 4, y: 2)
+
+            if let title {
+                Text(title)
+                    .font(.system(size: 9, weight: .semibold, design: .rounded))
+                    .foregroundStyle(selected ? Color.white : Color.white.opacity(0.72))
+                    .lineLimit(1)
+                    .frame(maxWidth: 72)
             }
-            .shadow(color: .black.opacity(selected ? 0.28 : 0.12), radius: selected ? 10 : 4, y: 2)
-            .scaleEffect(selected ? 1.08 : 1)
-            .animation(.easeOut(duration: 0.1), value: selected)
+        }
+        .scaleEffect(selected ? 1.08 : 1)
+        .animation(.easeOut(duration: 0.1), value: selected)
+    }
+
+    private func titledEmptyMarker(title: String, selected: Bool) -> some View {
+        VStack(spacing: 4) {
+            emptySlotMarker(selected: selected)
+            Text(title)
+                .font(.system(size: 9, weight: .semibold, design: .rounded))
+                .foregroundStyle(selected ? Color.white : Color.white.opacity(0.55))
+                .lineLimit(1)
+                .frame(maxWidth: 72)
+        }
     }
 
     private func emptySlotMarker(selected: Bool) -> some View {
@@ -156,13 +187,18 @@ struct RadialMenuView: View {
                         .stroke(Color.white.opacity(0.18), lineWidth: 1)
                 }
 
-            if let snippet = selectedSnippet {
+            if let title = selectedTitle {
                 VStack(spacing: 6) {
-                    SiteIconView(snippet: snippet, diameter: 36, iconPadding: 5)
-                        .shadow(color: .black.opacity(0.15), radius: 6, y: 2)
-                    Text(snippet.label)
+                    if let snippet = selectedSnippet {
+                        SiteIconView(snippet: snippet, diameter: 36, iconPadding: 5)
+                            .shadow(color: .black.opacity(0.15), radius: 6, y: 2)
+                    }
+                    Text(title)
                         .font(.system(size: 11, weight: .semibold, design: .rounded))
                         .foregroundStyle(.primary)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .frame(maxWidth: RadialGeometry.innerRadius * 1.6)
                 }
                 .transition(.opacity.combined(with: .scale(scale: 0.94)))
             } else {

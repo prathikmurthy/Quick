@@ -11,8 +11,15 @@ struct Snippet: Equatable {
 struct RadialSlot: Identifiable {
     let id: Int
     let snippet: Snippet?
+    /// Shown on the ring when set (even while configuring).
+    let title: String?
 
     var isEmpty: Bool { snippet == nil }
+
+    var ringTitle: String? {
+        if let title, !title.isEmpty { return title }
+        return snippet?.label
+    }
 }
 
 enum RadialLayout {
