@@ -71,7 +71,7 @@ final class EventMonitor {
             isLeftOptionHeld = false
             let slot = selectedSlot
             overlayController.dismiss()
-            if let slot, let url = RadialLayout.url(forSlot: slot) {
+            if let slot, let url = SlotConfigurationStore.shared.url(forSlot: slot) {
                 pasteService.paste(url: url)
             }
             selectedSlot = nil

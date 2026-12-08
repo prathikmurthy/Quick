@@ -7,14 +7,16 @@ final class RadialMenuViewModel: ObservableObject {
 
 struct RadialMenuView: View {
     @ObservedObject var viewModel: RadialMenuViewModel
+    var slots: [RadialSlot]
+    var centerCaption: String = "Cancel"
 
     private let size = RadialGeometry.panelSize
     private let highlight = Color(red: 0.93, green: 0.36, blue: 0.44)
     private let ringStroke = Color.white.opacity(0.14)
 
     private var selectedSnippet: Snippet? {
-        guard let slot = viewModel.selectedSlot else { return nil }
-        return RadialLayout.slots[slot].snippet
+        guard let slot = viewModel.selectedSlot, slots.indices.contains(slot) else { return nil }
+        return slots[slot].snippet
     }
 
     var body: some View {
@@ -69,7 +71,7 @@ struct RadialMenuView: View {
             let inner = RadialGeometry.innerRadius
             let outer = RadialGeometry.outerRadius
 
-            for slot in RadialLayout.slots {
+            for slot in slots {
                 let start = RadialGeometry.wedgeStartAngleRadians(slot.id)
                 let end = RadialGeometry.wedgeEndAngleRadians(slot.id)
                 let wedge = wedgePath(
@@ -90,11 +92,7 @@ struct RadialMenuView: View {
                     context.fill(wedge, with: .color(Color.white.opacity(0.04)))
                 }
 
-                context.stroke(
-                    wedge,
-                    with: .color(ringStroke),
-                    lineWidth: 0.75
-                )
+                context.stroke(wedge, with: .color(ringStroke), lineWidth: 0.75)
 
                 var divider = Path()
                 divider.move(to: CGPoint(
@@ -113,7 +111,7 @@ struct RadialMenuView: View {
     }
 
     private var slotIcons: some View {
-        ForEach(RadialLayout.slots) { slot in
+        ForEach(slots) { slot in
             let center = RadialGeometry.iconCenter(for: slot.id, in: size)
             let selected = viewModel.selectedSlot == slot.id
             Group {
@@ -172,7 +170,7 @@ struct RadialMenuView: View {
                     Image(systemName: "circle.dotted")
                         .font(.system(size: 14, weight: .medium))
                         .foregroundStyle(.secondary)
-                    Text("Cancel")
+                    Text(centerCaption)
                         .font(.system(size: 10, weight: .medium, design: .rounded))
                         .foregroundStyle(.secondary)
                 }

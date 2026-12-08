@@ -43,7 +43,7 @@ Grant Accessibility to that `Quickly.app`, then only rebuild/reinstall over the 
 
 ## Customize links
 
-Edit [`Quickly/Sources/Quickly/Snippets.swift`](Quickly/Sources/Quickly/Snippets.swift).
+Menu bar **Quickly → Edit Links…** to edit each radial slot (label + URL). Empty slots stay on the ring but paste nothing. Data is stored in `~/Library/Application Support/Quickly/slots.json`.
 
 ## Spec
 

@@ -1,0 +1,136 @@
+import Foundation
+import SwiftUI
+
+struct SlotRecord: Codable, Identifiable, Equatable {
+    var id: Int
+    var label: String
+    var urlString: String
+
+    var trimmedURL: String {
+        urlString.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    var isEmpty: Bool { trimmedURL.isEmpty }
+}
+
+@MainActor
+final class SlotConfigurationStore: ObservableObject {
+    static let shared = SlotConfigurationStore()
+
+    @Published private(set) var slots: [SlotRecord]
+
+    private let fileURL: URL
+
+    init() {
+        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
+        let dir = support.appendingPathComponent("Quickly", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        fileURL = dir.appendingPathComponent("slots.json")
+
+        if let loaded = Self.load(from: fileURL) {
+            slots = loaded
+        } else {
+            slots = Self.defaultSlots
+            Self.save(slots, to: fileURL)
+        }
+    }
+
+    var radialSlots: [RadialSlot] {
+        slots.map { record in
+            RadialSlot(id: record.id, snippet: Self.snippet(from: record))
+        }
+    }
+
+    func url(forSlot index: Int) -> String? {
+        guard slots.indices.contains(index) else { return nil }
+        let record = slots[index]
+        guard !record.isEmpty else { return nil }
+        return record.trimmedURL
+    }
+
+    var iconURLs: [URL] {
+        radialSlots.compactMap(\.snippet?.iconURL)
+    }
+
+    func bindingLabel(for index: Int) -> Binding<String> {
+        Binding(
+            get: { self.slots[index].label },
+            set: { newValue in self.updateSlot(index) { $0.label = newValue } }
+        )
+    }
+
+    func bindingURL(for index: Int) -> Binding<String> {
+        Binding(
+            get: { self.slots[index].urlString },
+            set: { newValue in self.updateSlot(index) { $0.urlString = newValue } }
+        )
+    }
+
+    func clearSlot(_ index: Int) {
+        updateSlot(index) {
+            $0.label = ""
+            $0.urlString = ""
+        }
+    }
+
+    private func updateSlot(_ index: Int, mutation: (inout SlotRecord) -> Void) {
+        guard slots.indices.contains(index) else { return }
+        mutation(&slots[index])
+        save()
+        Task {
+            await SiteIconCache.shared.prefetch(urls: iconURLs)
+        }
+    }
+
+    func save() {
+        Self.save(slots, to: fileURL)
+    }
+
+    private static func load(from url: URL) -> [SlotRecord]? {
+        guard let data = try? Data(contentsOf: url) else { return nil }
+        return try? JSONDecoder().decode([SlotRecord].self, from: data)
+    }
+
+    private static func save(_ slots: [SlotRecord], to url: URL) {
+        guard let data = try? JSONEncoder().encode(slots) else { return }
+        try? data.write(to: url, options: .atomic)
+    }
+
+    private static let defaultSlots: [SlotRecord] = [
+        SlotRecord(id: 0, label: "LinkedIn", urlString: "https://www.linkedin.com/in/prathikmurthy/"),
+        SlotRecord(id: 1, label: "", urlString: ""),
+        SlotRecord(id: 2, label: "", urlString: ""),
+        SlotRecord(id: 3, label: "Portfolio", urlString: "https://www.prathikm.dev/"),
+        SlotRecord(id: 4, label: "", urlString: ""),
+        SlotRecord(id: 5, label: "GitHub", urlString: "https://github.com/prathikmurthy"),
+        SlotRecord(id: 6, label: "", urlString: ""),
+        SlotRecord(id: 7, label: "", urlString: ""),
+    ]
+
+    static func snippet(from record: SlotRecord) -> Snippet? {
+        guard !record.isEmpty, let url = URL(string: record.trimmedURL), let host = url.host else {
+            return nil
+        }
+        let label = record.label.trimmingCharacters(in: .whitespacesAndNewlines)
+        let displayLabel = label.isEmpty ? host : label
+        let favicon = URL(string: "https://www.google.com/s2/favicons?domain=\(host)&sz=128")!
+        return Snippet(
+            label: displayLabel,
+            fallbackSymbolName: "link",
+            url: record.trimmedURL,
+            iconColor: iconColor(for: host),
+            iconURL: favicon
+        )
+    }
+
+    private static func iconColor(for host: String) -> Color {
+        let lower = host.lowercased()
+        if lower.contains("linkedin") {
+            return Color(red: 0.28, green: 0.52, blue: 0.96)
+        }
+        if lower.contains("github") {
+            return Color(red: 0.2, green: 0.2, blue: 0.22)
+        }
+        return Color(red: 0.18, green: 0.78, blue: 0.76)
+    }
+}

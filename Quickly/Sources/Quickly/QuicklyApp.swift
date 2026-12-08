@@ -21,6 +21,9 @@ struct QuicklyApp: App {
                 .font(.caption2)
                 .foregroundStyle(.tertiary)
                 .textSelection(.enabled)
+            Button("Edit Links…") {
+                SlotEditorWindowController.shared.show()
+            }
             Divider()
             Button("Test ring at cursor (3s)") {
                 Task { @MainActor in
@@ -55,6 +58,7 @@ struct QuicklyApp: App {
     }
 }
 
+@MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     static weak var shared: AppDelegate?
 
@@ -69,7 +73,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Task { @MainActor in
             AppState.shared.refreshTrustSnapshot()
             reloadMonitor()
-            await SiteIconCache.shared.prefetch(urls: RadialLayout.iconURLs)
+            await SiteIconCache.shared.prefetch(urls: SlotConfigurationStore.shared.iconURLs)
         }
 
         permissionPollTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in

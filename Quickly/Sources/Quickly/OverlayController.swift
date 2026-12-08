@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 
+@MainActor
 final class OverlayController: NSObject {
     var onSelectionChange: ((Int?) -> Void)?
 
@@ -24,7 +25,10 @@ final class OverlayController: NSObject {
         )
         panelFrameInScreen = CGRect(origin: origin, size: CGSize(width: size, height: size))
 
-        let content = RadialMenuView(viewModel: viewModel)
+        let content = RadialMenuView(
+            viewModel: viewModel,
+            slots: SlotConfigurationStore.shared.radialSlots
+        )
         let hosting = NSHostingView(rootView: content)
         hosting.frame = CGRect(origin: .zero, size: CGSize(width: size, height: size))
 
