@@ -1,0 +1,31 @@
+name: Release
+
+# Publishes a zip to GitHub Releases when you push a semver tag (e.g. v1.2.0).
+# Bump Sources/Quick/Info.plist first so the archive name matches the tag.
+
+on:
+  push:
+    tags:
+      - "v[0-9]*"
+
+permissions:
+  contents: write
+
+jobs:
+  macos:
+    runs-on: macos-14
+    defaults:
+      run:
+        working-directory: Quick
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build release archive
+        run: ./scripts/release.sh
+
+      - name: Upload to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: Quick/dist/Quick-*.zip
+          generate_release_notes: true
