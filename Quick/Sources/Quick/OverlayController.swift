@@ -74,11 +74,13 @@ final class OverlayController: NSObject {
 
     private func updateSelection(at screenPoint: CGPoint) {
         let size = RadialGeometry.panelSize
-        let center = CGPoint(x: panelFrameInScreen.midX, y: panelFrameInScreen.midY)
-        let pointerInPanel = CGPoint(
-            x: size / 2 + (screenPoint.x - center.x),
-            y: size / 2 - (screenPoint.y - center.y)
-        )
+        let pointerInPanel = pointerInPanelCoordinates(fromScreen: screenPoint) ?? {
+            let center = CGPoint(x: panelFrameInScreen.midX, y: panelFrameInScreen.midY)
+            return CGPoint(
+                x: size / 2 + (screenPoint.x - center.x),
+                y: size / 2 - (screenPoint.y - center.y)
+            )
+        }()
         let panelCenter = CGPoint(x: size / 2, y: size / 2)
         let slot = RadialGeometry.slot(
             pointer: pointerInPanel,
@@ -95,5 +97,13 @@ final class OverlayController: NSObject {
             viewModel.selectedSlot = slot
             onSelectionChange?(slot)
         }
+    }
+
+    /// SwiftUI panel space (origin top-leading), via AppKit conversion when the overlay is on screen.
+    private func pointerInPanelCoordinates(fromScreen screenPoint: CGPoint) -> CGPoint? {
+        guard let panel, let contentView = panel.contentView else { return nil }
+        let windowPoint = panel.convertPoint(fromScreen: screenPoint)
+        let local = contentView.convert(windowPoint, from: nil)
+        return CGPoint(x: local.x, y: local.y)
     }
 }

@@ -34,6 +34,21 @@ private func runGeometryTests() {
 
     let icon = RadialGeometry.iconCenter(for: 0, in: 360)
     expect(icon.y < 180 && icon.x > 180, "slot 0 icon in upper-right wedge near 12 o'clock")
+
+    let outer: CGFloat = 140
+    let deg30 = 30.0 * .pi / 180
+    let outerWedge0 = CGPoint(
+        x: center.x + outer * sin(deg30),
+        y: center.y - outer * cos(deg30)
+    )
+    expect(RadialGeometry.slot(pointer: outerWedge0, panelCenter: center, previous: nil) == 0, "outer wedge 0 at 30°")
+
+    let deg50 = 50.0 * .pi / 180
+    let outerWedge1 = CGPoint(
+        x: center.x + outer * sin(deg50),
+        y: center.y - outer * cos(deg50)
+    )
+    expect(RadialGeometry.slot(pointer: outerWedge1, panelCenter: center, previous: nil) == 1, "outer wedge 1 at 50°")
 }
 
 private func runSnippetTests() {

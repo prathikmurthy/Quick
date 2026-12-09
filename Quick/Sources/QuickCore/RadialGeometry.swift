@@ -58,14 +58,15 @@ public enum RadialGeometry {
         }
 
         let angle = pointerAngleDegrees(from: panelCenter, to: pointer)
-        let sector = 360.0 / Double(slotCount)
-        var index = Int(floor((angle + sector / 2) / sector)) % slotCount
-        if index < 0 { index += slotCount }
+        guard let index = wedgeIndex(containingPointerAngle: angle, panelCenter: panelCenter) else {
+            return nil
+        }
 
         if let previous, previous != index {
-            let prevCenter = (Double(previous) + 0.5) * sector
+            let prevCenter = pointerDegrees(atWedgeMid: previous, panelCenter: panelCenter)
             var delta = abs(angle - prevCenter)
             if delta > 180 { delta = 360 - delta }
+            let sector = 360.0 / Double(slotCount)
             let boundary = sector / 2 - hysteresisDegrees / 2
             if delta < boundary {
                 return previous
@@ -73,6 +74,48 @@ public enum RadialGeometry {
         }
 
         return index
+    }
+
+    /// Matches `RadialWedgeShape` / canvas wedges (not the legacy centered-sector buckets).
+    private static func wedgeIndex(containingPointerAngle angle: Double, panelCenter: CGPoint) -> Int? {
+        for slot in 0 ..< slotCount {
+            let start = pointerDegrees(onWedgeBoundary: slot, isStart: true, panelCenter: panelCenter)
+            let end = pointerDegrees(onWedgeBoundary: slot, isStart: false, panelCenter: panelCenter)
+            if pointerAngle(angle, inWedgeFrom: start, to: end) {
+                return slot
+            }
+        }
+        return nil
+    }
+
+    private static func pointerDegrees(onWedgeBoundary slot: Int, isStart: Bool, panelCenter: CGPoint) -> Double {
+        let radians = isStart ? wedgeStartAngleRadians(slot) : wedgeEndAngleRadians(slot)
+        let probe = CGPoint(
+            x: panelCenter.x + 100 * cos(radians),
+            y: panelCenter.y + 100 * sin(radians)
+        )
+        return pointerAngleDegrees(from: panelCenter, to: probe)
+    }
+
+    private static func pointerDegrees(atWedgeMid slot: Int, panelCenter: CGPoint) -> Double {
+        let radians = slotMidAngleRadians(slot)
+        let probe = CGPoint(
+            x: panelCenter.x + 100 * cos(radians),
+            y: panelCenter.y + 100 * sin(radians)
+        )
+        return pointerAngleDegrees(from: panelCenter, to: probe)
+    }
+
+    /// Wedge sweep follows canvas wedge paths: clockwise in pointer-angle space from `start` to `end`.
+    private static func pointerAngle(_ angle: Double, inWedgeFrom start: Double, to end: Double) -> Bool {
+        let a = angle
+        if start < end {
+            return a >= start && a < end
+        }
+        if start > end {
+            return a >= start || a < end
+        }
+        return false
     }
 
     public static func clampedPanelOrigin(
