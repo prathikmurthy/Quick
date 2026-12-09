@@ -9,6 +9,7 @@ BIN="$ROOT/.build/release/Quick"
 APP="$ROOT/dist/Quick.app"
 CONTENTS="$APP/Contents"
 MACOS="$CONTENTS/MacOS"
+RESOURCES="$CONTENTS/Resources"
 IDENTIFIER="dev.prathikm.Quick"
 ENTITLEMENTS="$ROOT/scripts/Quick.entitlements"
 INSTALL_TO="${QUICK_INSTALL:-${QUICKLY_INSTALL:-}}"
@@ -29,9 +30,10 @@ pick_sign_identity() {
 SIGN_IDENTITY="$(pick_sign_identity)"
 
 rm -rf "$APP"
-mkdir -p "$MACOS"
+mkdir -p "$MACOS" "$RESOURCES"
 
 cp "$ROOT/Sources/Quick/Info.plist" "$CONTENTS/Info.plist"
+cp "$ROOT/Resources/AppIcon.icns" "$RESOURCES/AppIcon.icns"
 cp "$BIN" "$MACOS/Quick"
 chmod +x "$MACOS/Quick"
 
