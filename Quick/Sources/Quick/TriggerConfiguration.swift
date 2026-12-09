@@ -34,7 +34,7 @@ struct TriggerBinding: Codable, Equatable {
 }
 
 extension Notification.Name {
-    static let quicklyTriggerDidChange = Notification.Name("quicklyTriggerDidChange")
+    static let quickTriggerDidChange = Notification.Name("quickTriggerDidChange")
 }
 
 @MainActor
@@ -47,9 +47,7 @@ final class TriggerConfigurationStore: ObservableObject {
     private let fileURL: URL
 
     init() {
-        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-        let dir = support.appendingPathComponent("Quickly", isDirectory: true)
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let dir = AppSupport.directoryURL()
         fileURL = dir.appendingPathComponent("trigger.json")
 
         if let data = try? Data(contentsOf: fileURL),
@@ -70,7 +68,7 @@ final class TriggerConfigurationStore: ObservableObject {
         binding = newBinding
         refreshWarnings()
         save()
-        NotificationCenter.default.post(name: .quicklyTriggerDidChange, object: nil)
+        NotificationCenter.default.post(name: .quickTriggerDidChange, object: nil)
     }
 
     func refreshWarnings() {

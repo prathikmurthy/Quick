@@ -3,12 +3,12 @@ import ApplicationServices
 import SwiftUI
 
 @main
-struct QuicklyApp: App {
+struct QuickApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @ObservedObject private var appState = AppState.shared
 
     var body: some Scene {
-        MenuBarExtra("Quickly", systemImage: appState.isMonitoring ? "point.3.connected.trianglepath.dotted" : "exclamationmark.triangle") {
+        MenuBarExtra("Quick", systemImage: appState.isMonitoring ? "point.3.connected.trianglepath.dotted" : "exclamationmark.triangle") {
             Text(appState.statusLine)
                 .foregroundStyle(appState.isMonitoring ? Color.secondary : Color.orange)
 
@@ -28,7 +28,7 @@ struct QuicklyApp: App {
                 UpdateChecker.checkAndPresent()
             }
 
-            Button("Quit Quickly") {
+            Button("Quit Quick") {
                 NSApp.terminate(nil)
             }
             .keyboardShortcut("q")
@@ -71,7 +71,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(triggerDidChange),
-            name: .quicklyTriggerDidChange,
+            name: .quickTriggerDidChange,
             object: nil
         )
     }

@@ -44,7 +44,7 @@ final class EventMonitor {
             }
             guard globalFlagsMonitor != nil else {
                 return .failed(
-                    "Could not install global key monitor. Enable Accessibility for Quickly, then quit and reopen."
+                    "Could not install global key monitor. Enable Accessibility for Quick, then quit and reopen."
                 )
             }
         } else {
@@ -56,7 +56,7 @@ final class EventMonitor {
             }
             guard globalKeyMonitor != nil else {
                 return .failed(
-                    "Could not install global key monitor. Enable Accessibility for Quickly, then quit and reopen."
+                    "Could not install global key monitor. Enable Accessibility for Quick, then quit and reopen."
                 )
             }
         }

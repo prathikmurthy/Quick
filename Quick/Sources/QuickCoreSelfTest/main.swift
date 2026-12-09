@@ -1,6 +1,6 @@
 import CoreGraphics
 import Foundation
-import QuicklyCore
+import QuickCore
 
 private var failures = 0
 
@@ -69,4 +69,4 @@ if failures > 0 {
     fputs("\n\(failures) test(s) failed\n", stderr)
     exit(1)
 }
-fputs("\nAll QuicklyCore self-tests passed.\n", stdout)
+fputs("\nAll QuickCore self-tests passed.\n", stdout)

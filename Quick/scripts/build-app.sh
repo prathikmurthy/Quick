@@ -5,13 +5,13 @@ cd "$ROOT"
 
 swift build -c release
 
-BIN="$ROOT/.build/release/Quickly"
-APP="$ROOT/dist/Quickly.app"
+BIN="$ROOT/.build/release/Quick"
+APP="$ROOT/dist/Quick.app"
 CONTENTS="$APP/Contents"
 MACOS="$CONTENTS/MacOS"
-IDENTIFIER="dev.prathikm.Quickly"
-ENTITLEMENTS="$ROOT/scripts/Quickly.entitlements"
-INSTALL_TO="${QUICKLY_INSTALL:-}"
+IDENTIFIER="dev.prathikm.Quick"
+ENTITLEMENTS="$ROOT/scripts/Quick.entitlements"
+INSTALL_TO="${QUICK_INSTALL:-${QUICKLY_INSTALL:-}}"
 
 pick_sign_identity() {
   # Apple Development / Developer ID keeps the same TCC grant across rebuilds (same bundle ID + team).
@@ -31,9 +31,9 @@ SIGN_IDENTITY="$(pick_sign_identity)"
 rm -rf "$APP"
 mkdir -p "$MACOS"
 
-cp "$ROOT/Sources/Quickly/Info.plist" "$CONTENTS/Info.plist"
-cp "$BIN" "$MACOS/Quickly"
-chmod +x "$MACOS/Quickly"
+cp "$ROOT/Sources/Quick/Info.plist" "$CONTENTS/Info.plist"
+cp "$BIN" "$MACOS/Quick"
+chmod +x "$MACOS/Quick"
 
 xattr -cr "$APP" 2>/dev/null || true
 
@@ -48,7 +48,7 @@ codesign --force --sign "$SIGN_IDENTITY" \
   --identifier "$IDENTIFIER" \
   --entitlements "$ENTITLEMENTS" \
   --timestamp=none \
-  "$MACOS/Quickly"
+  "$MACOS/Quick"
 
 codesign --force --sign "$SIGN_IDENTITY" \
   --identifier "$IDENTIFIER" \
@@ -59,7 +59,7 @@ echo "Built and signed $APP"
 codesign -dv --verbose=2 "$APP" 2>&1 | head -12
 
 if [ -n "$INSTALL_TO" ]; then
-  dest="$INSTALL_TO/Quickly.app"
+  dest="$INSTALL_TO/Quick.app"
   echo "Installing to $dest"
   rm -rf "$dest"
   ditto "$APP" "$dest"

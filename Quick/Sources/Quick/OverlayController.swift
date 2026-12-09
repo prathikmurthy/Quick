@@ -1,5 +1,5 @@
 import AppKit
-import QuicklyCore
+import QuickCore
 import SwiftUI
 
 @MainActor

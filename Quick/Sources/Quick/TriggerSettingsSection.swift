@@ -38,20 +38,26 @@ struct TriggerSettingsSection: View {
                 .disabled(triggerStore.binding == .defaultLeftOption)
             }
 
-            Text(recordingHint)
-                .font(.caption)
-                .foregroundStyle(isRecording ? Color.orange : Color.clear)
-                .frame(maxWidth: .infinity, minHeight: 34, alignment: .topLeading)
-                .accessibilityHidden(!isRecording)
-
-            VStack(alignment: .leading, spacing: 4) {
-                ForEach(triggerStore.warnings, id: \.self) { warning in
-                    Label(warning, systemImage: "exclamationmark.triangle.fill")
-                        .font(.caption)
-                        .foregroundStyle(.orange)
-                }
+            if isRecording {
+                Text(recordingHint)
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .topLeading)
+
+            if !triggerStore.warnings.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(triggerStore.warnings, id: \.self) { warning in
+                        Label(warning, systemImage: "exclamationmark.triangle.fill")
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, 2)
+            }
         }
         .onDisappear {
             stopRecording()

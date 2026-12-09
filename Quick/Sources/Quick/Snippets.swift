@@ -1,4 +1,4 @@
-import QuicklyCore
+import QuickCore
 import SwiftUI
 
 struct Snippet: Equatable {

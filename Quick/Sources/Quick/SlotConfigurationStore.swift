@@ -1,5 +1,5 @@
 import Foundation
-import QuicklyCore
+import QuickCore
 import SwiftUI
 
 struct SlotRecord: Codable, Identifiable, Equatable {
@@ -66,9 +66,7 @@ final class SlotConfigurationStore: ObservableObject {
     private let fileURL: URL
 
     init() {
-        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-        let dir = support.appendingPathComponent("Quickly", isDirectory: true)
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let dir = AppSupport.directoryURL()
         fileURL = dir.appendingPathComponent("slots.json")
 
         if let loaded = Self.load(from: fileURL) {
@@ -131,7 +129,7 @@ final class SlotConfigurationStore: ObservableObject {
                 return Color(red: 0.93, green: 0.36, blue: 0.44)
             },
             set: { newColor in
-                let hex = newColor.quicklyHexRGB() ?? ""
+                let hex = newColor.quickHexRGB() ?? ""
                 self.updateSlot(index) { $0.accentColorHex = hex }
             }
         )

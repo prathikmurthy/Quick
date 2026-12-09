@@ -2,7 +2,7 @@ import AppKit
 import Foundation
 
 enum UpdateChecker {
-    private static let releasesURL = URL(string: "https://api.github.com/repos/prathikmurthy/Quickly/releases/latest")!
+    private static let releasesURL = URL(string: "https://api.github.com/repos/prathikmurthy/Quick/releases/latest")!
 
     private struct ReleasePayload: Decodable {
         let tagName: String
@@ -24,7 +24,7 @@ enum UpdateChecker {
         do {
             var request = URLRequest(url: releasesURL)
             request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-            request.setValue("Quickly/\(AppVersion.short)", forHTTPHeaderField: "User-Agent")
+            request.setValue("Quick/\(AppVersion.short)", forHTTPHeaderField: "User-Agent")
 
             let (data, response) = try await URLSession.shared.data(for: request)
             guard let http = response as? HTTPURLResponse else {
@@ -71,11 +71,11 @@ enum UpdateChecker {
         switch outcome {
         case .upToDate:
             alert.messageText = "You’re up to date"
-            alert.informativeText = "Quickly \(AppVersion.display) is the latest release."
+            alert.informativeText = "Quick \(AppVersion.display) is the latest release."
             alert.addButton(withTitle: "OK")
         case .updateAvailable(let version, let url):
             alert.messageText = "Update available"
-            alert.informativeText = "Quickly \(AppVersion.short) → \(version). Open the release page to download?"
+            alert.informativeText = "Quick \(AppVersion.short) → \(version). Open the release page to download?"
             alert.addButton(withTitle: "Download")
             alert.addButton(withTitle: "Later")
             let response = alert.runModal()

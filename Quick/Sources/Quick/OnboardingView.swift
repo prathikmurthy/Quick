@@ -7,7 +7,7 @@ struct OnboardingView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            Text("Welcome to Quickly")
+            Text("Welcome to Quick")
                 .font(.largeTitle.weight(.bold))
 
             Group {
@@ -49,12 +49,12 @@ struct OnboardingView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("1. Allow Accessibility")
                 .font(.title2.weight(.semibold))
-            Text("Quickly needs Accessibility to detect your hold shortcut and paste into the field you’re typing in.")
+            Text("Quick needs Accessibility to detect your hold shortcut and paste into the field you’re typing in.")
                 .foregroundStyle(.secondary)
             Button("Open Accessibility Settings…") {
                 AppDelegate.fixPermissions()
             }
-            Text("Enable Quickly in the list, then quit and reopen the app if macOS doesn’t apply it immediately.")
+            Text("Enable Quick in the list, then quit and reopen the app if macOS doesn’t apply it immediately.")
                 .font(.caption)
                 .foregroundStyle(.tertiary)
         }

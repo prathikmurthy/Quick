@@ -2,17 +2,17 @@
 import PackageDescription
 
 let package = Package(
-    name: "Quickly",
+    name: "Quick",
     platforms: [.macOS(.v14)],
     targets: [
         .target(
-            name: "QuicklyCore",
-            path: "Sources/QuicklyCore"
+            name: "QuickCore",
+            path: "Sources/QuickCore"
         ),
         .executableTarget(
-            name: "Quickly",
-            dependencies: ["QuicklyCore"],
-            path: "Sources/Quickly",
+            name: "Quick",
+            dependencies: ["QuickCore"],
+            path: "Sources/Quick",
             exclude: ["Info.plist"],
             linkerSettings: [
                 .linkedFramework("AppKit"),
@@ -22,9 +22,9 @@ let package = Package(
             ]
         ),
         .executableTarget(
-            name: "QuicklyCoreSelfTest",
-            dependencies: ["QuicklyCore"],
-            path: "Sources/QuicklyCoreSelfTest"
+            name: "QuickCoreSelfTest",
+            dependencies: ["QuickCore"],
+            path: "Sources/QuickCoreSelfTest"
         ),
     ]
 )

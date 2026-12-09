@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-import QuicklyCore
+import QuickCore
 
 extension RadialGeometry {
     /// Keeps the full panel on the visible area of the screen containing `cursor` (menu bar / dock aware).

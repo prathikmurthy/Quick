@@ -26,7 +26,7 @@ extension Color {
     }
 
     /// Six-digit sRGB hex without a leading `#`.
-    func quicklyHexRGB() -> String? {
+    func quickHexRGB() -> String? {
         guard let components = NSColor(self).usingColorSpace(.sRGB)?.cgColor.components,
               components.count >= 3 else { return nil }
         let r = Int(round(components[0] * 255))

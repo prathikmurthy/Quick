@@ -22,8 +22,8 @@ final class AppState: ObservableObject {
         case .needsAccessibility:
             isMonitoring = false
             statusLine = accessibilityTrusted
-                ? "Could not start — quit Quickly, reopen, and try again."
-                : "Turn on Accessibility for Quickly to use the radial menu."
+                ? "Could not start — quit Quick, reopen, and try again."
+                : "Turn on Accessibility for Quick to use the radial menu."
         case .failed(let reason):
             isMonitoring = false
             if TriggerConfigurationStore.shared.warnings.isEmpty {

@@ -1,4 +1,4 @@
-# Quickly
+# Quick
 
 macOS menu bar utility: hold **Left Option**, aim at a link on the radial menu, release to paste. Clipboard is restored after each paste.
 
@@ -12,24 +12,24 @@ macOS menu bar utility: hold **Left Option**, aim at a link on the radial menu, 
 ## Build
 
 ```bash
-cd Quickly
-swift run QuicklyCoreSelfTest
+cd Quick
+swift run QuickCoreSelfTest
 swift build -c release
 ./scripts/build-app.sh
-open dist/Quickly.app
+open dist/Quick.app
 ```
 
 ### Release zip
 
 ```bash
-cd Quickly
+cd Quick
 chmod +x scripts/release.sh
 ./scripts/release.sh
 ```
 
-Creates `dist/Quickly-<version>-b<build>.zip` from the signed app (version from `Sources/Quickly/Info.plist`).
+Creates `dist/Quick-<version>-b<build>.zip` from the signed app (version from `Sources/Quick/Info.plist`).
 
-Enable **Accessibility** (and **Input Monitoring** if prompted) for `Quickly.app` in System Settings.
+Enable **Accessibility** (and **Input Monitoring** if prompted) for `Quick.app` in System Settings.
 
 ### Stop re-enabling Accessibility every build
 
@@ -39,22 +39,22 @@ macOS binds Accessibility to your app’s **code signature**, not just its name.
 |--------------------|---------------------------|
 | `swift run` or ad-hoc `codesign -s -` | **Reset** — new binary hash each time |
 | `./scripts/build-app.sh` with **Apple Development** cert (Xcode) | **Usually keep** — same bundle ID + team |
-| Fixed install path (e.g. `/Applications/Quickly.app`) | Enable **once** for that copy |
+| Fixed install path (e.g. `/Applications/Quick.app`) | Enable **once** for that copy |
 
 `build-app.sh` automatically uses your **Apple Development** or **Developer ID** identity when available.
 
 Install a stable copy you always launch:
 
 ```bash
-QUICKLY_INSTALL=/Applications ./scripts/build-app.sh
-# or: QUICKLY_INSTALL="$HOME/Applications" ./scripts/build-app.sh
+QUICK_INSTALL=/Applications ./scripts/build-app.sh
+# or: QUICK_INSTALL="$HOME/Applications" ./scripts/build-app.sh
 ```
 
-Grant Accessibility to that `Quickly.app`, then only rebuild/reinstall over the same path — don’t toggle permissions unless you switch signing identity or bundle ID.
+Grant Accessibility to that `Quick.app`, then only rebuild/reinstall over the same path — don’t toggle permissions unless you switch signing identity or bundle ID.
 
 ## Customize links
 
-Menu bar **Quickly → Edit Links…** to edit each radial slot (label + URL). Empty slots stay on the ring but paste nothing. Data is stored in `~/Library/Application Support/Quickly/slots.json`.
+Menu bar **Quick → Edit Links…** to edit each radial slot (label + URL). Empty slots stay on the ring but paste nothing. Data is stored in `~/Library/Application Support/Quick/slots.json`.
 
 ## Spec
 
