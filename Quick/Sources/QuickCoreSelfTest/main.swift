@@ -49,6 +49,28 @@ private func runGeometryTests() {
         y: center.y - outer * cos(deg50)
     )
     expect(RadialGeometry.slot(pointer: outerWedge1, panelCenter: center, previous: nil) == 1, "outer wedge 1 at 50°")
+
+    let clampedCursor = CGPoint(x: 300, y: 300)
+    expect(
+        RadialGeometry.slot(
+            pointer: clampedCursor,
+            panelCenter: center,
+            previous: nil,
+            gestureAnchor: clampedCursor
+        ) == nil,
+        "no selection until pointer moves from gesture anchor"
+    )
+
+    let movedTowardTop = CGPoint(x: 285, y: 220)
+    expect(
+        RadialGeometry.slot(
+            pointer: movedTowardTop,
+            panelCenter: center,
+            previous: nil,
+            gestureAnchor: clampedCursor
+        ) != nil,
+        "selection after moving from anchor past screen-edge clamp offset"
+    )
 }
 
 private func runSnippetTests() {

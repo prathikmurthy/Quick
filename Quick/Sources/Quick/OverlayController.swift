@@ -11,6 +11,8 @@ final class OverlayController: NSObject {
     private var viewModel = RadialMenuViewModel()
     private var mouseMonitor: Any?
     private var panelFrameInScreen: CGRect = .zero
+    /// Panel coordinates where the pointer was when the overlay opened.
+    private var gestureAnchorInPanel: CGPoint?
 
     func show(atScreenPoint screenPoint: CGPoint) {
         dismiss()
@@ -50,6 +52,8 @@ final class OverlayController: NSObject {
         self.hostingView = hosting
 
         panel.orderFrontRegardless()
+        gestureAnchorInPanel = pointerInPanelCoordinates(fromScreen: screenPoint)
+            ?? CGPoint(x: size / 2, y: size / 2)
         updateSelection(at: screenPoint)
 
         viewModel.appearanceProgress = 1
@@ -68,6 +72,7 @@ final class OverlayController: NSObject {
         panel?.orderOut(nil)
         panel = nil
         hostingView = nil
+        gestureAnchorInPanel = nil
     }
 
     private func updateSelectionFromMouse() {
@@ -85,10 +90,12 @@ final class OverlayController: NSObject {
             )
         }()
         let panelCenter = CGPoint(x: size / 2, y: size / 2)
+        let anchor = gestureAnchorInPanel ?? panelCenter
         let slot = RadialGeometry.slot(
             pointer: pointerInPanel,
             panelCenter: panelCenter,
-            previous: viewModel.selectedSlot
+            previous: viewModel.selectedSlot,
+            gestureAnchor: anchor
         )
         if slot != viewModel.selectedSlot {
             if slot != nil {

@@ -11,6 +11,8 @@ public enum RadialGeometry {
     public static let outerRadius: CGFloat = 156
     public static let innerRadius: CGFloat = 58
     public static let deadZoneRadius: CGFloat = 46
+    /// Minimum pointer travel from the gesture anchor before a wedge can be selected (avoids accidental paste on tap or when the panel is clamped at a screen edge).
+    public static let gestureActivationRadius: CGFloat = 20
     public static let iconOrbitRadius: CGFloat = (outerRadius + innerRadius) / 2
     public static let hysteresisDegrees: Double = 6
     public static let slotCount = RadialLayout.slotCount
@@ -49,6 +51,19 @@ public enum RadialGeometry {
 
     public static func distance(from center: CGPoint, to point: CGPoint) -> CGFloat {
         hypot(point.x - center.x, point.y - center.y)
+    }
+
+    public static func slot(
+        pointer: CGPoint,
+        panelCenter: CGPoint,
+        previous: Int?,
+        gestureAnchor: CGPoint,
+        activationRadius: CGFloat = gestureActivationRadius
+    ) -> Int? {
+        if distance(from: gestureAnchor, to: pointer) < activationRadius {
+            return nil
+        }
+        return slot(pointer: pointer, panelCenter: panelCenter, previous: previous)
     }
 
     public static func slot(pointer: CGPoint, panelCenter: CGPoint, previous: Int?) -> Int? {
