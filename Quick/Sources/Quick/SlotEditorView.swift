@@ -38,22 +38,28 @@ struct SlotEditorView: View {
                     .font(.body)
                     .foregroundStyle(.secondary)
 
-                RadialMenuView(
-                    viewModel: previewModel,
-                    slots: store.radialSlots,
-                    centerCaption: "Pick a slot"
-                )
+                ZStack {
+                    RadialMenuView(
+                        viewModel: previewModel,
+                        slots: store.radialSlots,
+                        centerCaption: "Pick a slot"
+                    )
+                    .allowsHitTesting(false)
+
+                    ForEach(0 ..< RadialLayout.slotCount, id: \.self) { slot in
+                        RadialWedgeShape(slotIndex: slot)
+                            .fill(Color.primary.opacity(0.001))
+                            .contentShape(RadialWedgeShape(slotIndex: slot))
+                            .onTapGesture {
+                                selectedSlot = slot
+                            }
+                    }
+                }
+                .frame(width: RadialGeometry.panelSize, height: RadialGeometry.panelSize)
                 .scaleEffect(SlotEditorLayout.ringPreviewScale)
                 .frame(
                     width: SlotEditorLayout.ringPreviewFrame,
                     height: SlotEditorLayout.ringPreviewFrame
-                )
-                .contentShape(Rectangle())
-                .gesture(
-                    DragGesture(minimumDistance: 0, coordinateSpace: .local)
-                        .onEnded { value in
-                            selectSlot(at: value.location)
-                        }
                 )
             }
             Spacer(minLength: 0)
@@ -166,21 +172,4 @@ struct SlotEditorView: View {
         previewModel.selectedSlot = selectedSlot
     }
 
-    private func selectSlot(at point: CGPoint) {
-        let scale = SlotEditorLayout.ringPreviewScale
-        let size = RadialGeometry.panelSize
-        let scaledSize = size * scale
-        let origin = CGPoint(
-            x: (scaledSize - size) / 2,
-            y: (scaledSize - size) / 2
-        )
-        let pointer = CGPoint(
-            x: (point.x - origin.x) / scale,
-            y: (point.y - origin.y) / scale
-        )
-        let center = CGPoint(x: size / 2, y: size / 2)
-        if let slot = RadialGeometry.slot(pointer: pointer, panelCenter: center, previous: nil) {
-            selectedSlot = slot
-        }
-    }
 }
