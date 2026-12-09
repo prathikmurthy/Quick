@@ -182,16 +182,9 @@ final class SlotConfigurationStore: ObservableObject {
         try? data.write(to: url, options: .atomic)
     }
 
-    private static let defaultSlots: [SlotRecord] = [
-        SlotRecord(id: 0, label: "LinkedIn", urlString: "https://www.linkedin.com/in/prathikmurthy/"),
-        SlotRecord(id: 1, label: "", urlString: ""),
-        SlotRecord(id: 2, label: "", urlString: ""),
-        SlotRecord(id: 3, label: "Portfolio", urlString: "https://www.prathikm.dev/"),
-        SlotRecord(id: 4, label: "", urlString: ""),
-        SlotRecord(id: 5, label: "GitHub", urlString: "https://github.com/prathikmurthy"),
-        SlotRecord(id: 6, label: "", urlString: ""),
-        SlotRecord(id: 7, label: "", urlString: ""),
-    ]
+    private static let defaultSlots = (0 ..< RadialLayout.slotCount).map { id in
+        SlotRecord(id: id, label: "", urlString: "")
+    }
 
     static func snippet(from record: SlotRecord) -> Snippet? {
         guard let built = SlotSnippetBuilder.snippet(from: record.dto) else { return nil }
