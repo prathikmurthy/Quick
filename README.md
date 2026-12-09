@@ -2,7 +2,9 @@
 
 macOS menu bar utility: hold **Left Option**, aim at a link on the radial menu, release to paste. Clipboard is restored after each paste.
 
-<video src="docs/demo.mp4" controls autoplay muted loop playsinline width="100%"></video>
+![Quick demo](docs/demo.gif)
+
+*GitHub strips in-repo `<video>` tags; [full-quality MP4](https://github.com/prathikmurthy/Quick/releases/download/readme-demo/demo.mp4).*
 
 ## Features
 
