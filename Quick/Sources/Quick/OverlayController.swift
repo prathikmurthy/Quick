@@ -28,6 +28,9 @@ final class OverlayController: NSObject {
         )
         let hosting = NSHostingView(rootView: content)
         hosting.frame = CGRect(origin: .zero, size: CGSize(width: size, height: size))
+        hosting.wantsLayer = true
+        hosting.layer?.backgroundColor = NSColor.clear.cgColor
+        hosting.layer?.isOpaque = false
 
         let panel = NSPanel(
             contentRect: panelFrameInScreen,

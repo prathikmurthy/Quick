@@ -30,26 +30,13 @@ struct RadialMenuView: View {
 
     var body: some View {
         ZStack {
-            dimmingField
             menuBody
                 .scaleEffect(0.88 + 0.12 * viewModel.appearanceProgress)
                 .opacity(Double(viewModel.appearanceProgress))
                 .animation(.spring(response: 0.34, dampingFraction: 0.84), value: viewModel.appearanceProgress)
         }
         .frame(width: size, height: size)
-    }
-
-    private var dimmingField: some View {
-        Circle()
-            .fill(
-                RadialGradient(
-                    colors: [Color.black.opacity(0.2), Color.black.opacity(0.04), .clear],
-                    center: .center,
-                    startRadius: 0,
-                    endRadius: size / 2
-                )
-            )
-            .frame(width: size, height: size)
+        .clipShape(Circle())
     }
 
     private var menuBody: some View {
@@ -63,7 +50,6 @@ struct RadialMenuView: View {
             Circle()
                 .fill(.ultraThinMaterial)
                 .frame(width: outerDiameter, height: outerDiameter)
-                .shadow(color: .black.opacity(0.35), radius: 28, y: 10)
         }
         .overlay {
             Circle()
