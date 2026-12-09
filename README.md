@@ -1,10 +1,8 @@
 # Quick
 
-macOS menu bar utility: hold **Left Option**, aim at a link on the radial menu, release to paste. Clipboard is restored after each paste.
+**Quick** is a macOS menu bar utility for *quick* pasting of repeated values. Hold Left Option (configurable), aim at a section of the radial menu, and release to paste.
 
 ![Quick demo](docs/demo.gif)
-
-*GitHub strips in-repo `<video>` tags; [full-quality MP4](https://github.com/prathikmurthy/Quick/releases/download/readme-demo/demo.mp4).*
 
 ## Features
 
