@@ -4,12 +4,9 @@
 
 ![Quick demo](docs/demo.gif)
 
-## Features
+## Customize links
 
-- 8-slot PS5-style radial ring with wedge highlighting
-- Real site favicons (LinkedIn, portfolio, GitHub)
-- Hold Left ⌥ to open, center dead zone to cancel
-- Accessibility-powered global key + paste injection
+Menu bar **Quick → Edit Links…** to edit each radial slot (label + URL). Data is stored in `~/Library/Application Support/Quick/slots.json`.
 
 ## Build
 
@@ -54,9 +51,7 @@ QUICK_INSTALL=/Applications ./scripts/build-app.sh
 
 Grant Accessibility to that `Quick.app`, then only rebuild/reinstall over the same path — don’t toggle permissions unless you switch signing identity or bundle ID.
 
-## Customize links
 
-Menu bar **Quick → Edit Links…** to edit each radial slot (label + URL). Empty slots stay on the ring but paste nothing. Data is stored in `~/Library/Application Support/Quick/slots.json`.
 
 ## Spec
 
